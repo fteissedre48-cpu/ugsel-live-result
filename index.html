@@ -3653,10 +3653,10 @@ function nextDay(){ const t=todayISO(); return allDates().find(d=>dd(d)>=t && !(
 // clôture d'une journée : document partagé 'J'+date ; correction possible avec le code (déverrouillage sur cet appareil)
 const jId = d => 'J'+d, jClosed = d => !!(d && (Store.comps[jId(d)]||{}).closed), UNLOCK = {};
 const jLocked = d => jClosed(d) && !UNLOCK[d];
-function lockBar(d){ const j=Store.comps[jId(d)]||{}, when=j.at?new Date(j.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(j.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+function lockBar(d, cid){ const j=Store.comps[jId(d)]||{}, when=j.at?new Date(j.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(j.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
   if (!Store.teacher) return `<div class="lockb">🏁 Journée clôturée : résultats définitifs.</div>`;
   return UNLOCK[d] ? `<div class="lockb open">✏️ Correction en cours (journée clôturée ${when?'le '+when:''}). <button class="btn sm" onclick="A.relock('${d}')">🔒 Reverrouiller</button></div>`
-    : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs. <button class="btn sm s" onclick="A.unlockDay('${d}')">✏️ Corriger (code)</button> <button class="btn sm ok" onclick="A.socDay('${d}')">📸 Réseaux sociaux</button></div>`; }
+    : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs. <button class="btn sm s" onclick="A.unlockDay('${d}')">✏️ Corriger (code)</button> <button class="btn sm ok" onclick="${cid?`A.socComp('${cid}')`:`A.socDay('${d}')`}">📸 Réseaux sociaux</button></div>`; }
 // clôture d'une activité (rencontre) : résultats définitifs, correction avec le code
 let LOCKR=false;
 function cLockBar(c){ const when=c.closedAt?new Date(c.closedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(c.closedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
@@ -3672,9 +3672,9 @@ function render(force){
   const cc = r.v==='c' ? Store.comps[r.id] : null, cLock = !!(cc && cc.closed && !UNLOCK[cc.id]);
   const rd = r.v==='c' ? (cc||{}).date : (r.v==='insc'||r.v==='setup') ? r.id : null, lockT = Store.teacher && (jLocked(rd) || (r.v==='c' && cLock));
   if (lockT && (r.v==='insc'||r.v==='setup')) h=`<a href="#/j/${rd}" class="back"><svg class="bk" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Journée</a>`+lockBar(rd);
-  else if (lockT){ Store.teacher=false; LOCKR=true; try { h=viewComp(r.id, r.tab, r.sub); } finally { Store.teacher=true; LOCKR=false; } h = jLocked(rd) ? h.replace('<div class="hero"', lockBar(rd)+'<div class="hero"') : h.replace('<div class="tabs">', cLockBar(cc)+'<div class="tabs">'); }
+  else if (lockT){ Store.teacher=false; LOCKR=true; try { h=viewComp(r.id, r.tab, r.sub); } finally { Store.teacher=true; LOCKR=false; } h = jLocked(rd) ? h.replace('<div class="hero', lockBar(rd, cc&&cc.id)+'<div class="hero') : h.replace('<div class="tabs">', cLockBar(cc)+'<div class="tabs">'); }
   else if (!Store.ready) h='<div class="empty">Chargement…</div>';
-  else if (r.v==='c'){ h=viewComp(r.id, r.tab, r.sub); if (jClosed(rd)) h=h.replace('<div class="hero"', lockBar(rd)+'<div class="hero"'); else if (Store.teacher && cc && cc.closed) h=h.replace('<div class="tabs">', cLockBar(cc)+'<div class="tabs">'); }
+  else if (r.v==='c'){ h=viewComp(r.id, r.tab, r.sub); if (jClosed(rd)) h=h.replace('<div class="hero', lockBar(rd, cc&&cc.id)+'<div class="hero'); else if (Store.teacher && cc && cc.closed) h=h.replace('<div class="tabs">', cLockBar(cc)+'<div class="tabs">'); }
   else if (r.v==='j') h=viewJournee(r.id, r.tab);
   else if (r.v==='setup') h = Store.teacher ? viewSetup(r.id, r.tab, r.sub) : denied();
   else if (r.v==='insc') h = Store.teacher ? viewInsc(r.id, r.tab, r.sub) : denied();
