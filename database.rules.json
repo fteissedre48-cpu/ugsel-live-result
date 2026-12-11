@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "comps": { ".read": true, ".indexOn": ["date"],
+               ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
+    "files": { ".read": true, ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
+    "meta":  { ".read": true, ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
+    "statkeys": { ".read":  "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+                  ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
+    "stats": { ".read":  "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+               ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+      "$m": { "$k": { ".read":  "root.child('statkeys').child($m).val() === $k",
+                      ".write": "root.child('statkeys').child($m).val() === $k",
+        "ev": { "$e": { ".validate": "newData.hasChildren(['a','s','n','t']) && newData.child('a').isString() && newData.child('a').val().length < 8 && newData.child('n').isNumber()" } } } } },
+    "pkeys": { ".read":  "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+               ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
+    "pres": { ".read":  "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+              ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+      "$c": { "$p": { "$k": { ".read": "root.child('pkeys').child($c).child($p).val() === $k",
+        "$m": { ".write": "root.child('pkeys').child($c).child($p).val() === $k && newData.exists() && (!data.exists() || data.child('n').val() === newData.child('n').val())",
+                ".validate": "newData.hasChildren(['a','b','t','n']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 30" } } } } }
+  }
+}

@@ -1,11 +1,12 @@
 # UGSEL Live Result (Lozère) : résumé pour reprendre le projet
 
-État au 10 décembre 2026. Derniers changements : repère « cliquer pour saisir le score », saisie du score en plein écran, programme de poule côté élève, import Excel du calendrier.
+État au 11 décembre 2026. Derniers changements : le 1er score envoyé par QR code compte (les suivants sont refusés), cartons jaune et rouge au foot, règles Firebase dans `database.rules.json`, fichiers Excel dans `modeles/`.
 
 ## 1. Pour démarrer une nouvelle discussion
 
 1. Joindre **`index.html`** : c'est le logiciel complet, en un seul fichier.
 2. Joindre **ce résumé**.
+   (Avec Claude Code relié au dépôt GitHub, il suffit de dire « lis le README et on reprend ».)
 3. Écrire par exemple : « Voici mon appli UGSEL Live Result et son résumé. Modifie directement le fichier `index.html` et redonne-le-moi. »
 
 Le fichier HTML est la seule source. Il n'y a rien à compiler et aucun autre fichier n'est nécessaire.
@@ -15,23 +16,23 @@ Le fichier HTML est la seule source. Il n'y a rien à compiler et aucun autre fi
 | Fichier | Rôle |
 |---|---|
 | `index.html` | **Logiciel principal.** Il fonctionne en ligne avec Firebase, sinon en mode démo sur le téléphone. |
-| `Demo-Rencontres-UGSEL-Lozere.html` | Démo côté enseignant, avec des données d'exemple. |
-| `Demo-Eleves-UGSEL-Lozere.html` | Démo côté élève. |
-| `Rencontres-UGSEL-Lozere-demo.zip` | Les 3 fichiers ci-dessus réunis. |
-| `Modele-Calendrier-UGSEL-vierge.xlsx` | Modèle Excel vierge pour le calendrier d’une nouvelle saison. |
-| `Calendrier-UGSEL-2026-2027.xlsx` | Le calendrier actuel au même format (base pour 2027-2028). |
+| `database.rules.json` | Règles de sécurité Firebase, à coller dans la console (Realtime Database → Règles) après avoir remplacé `UID_ENSEIGNANTS` (11 fois). |
+| `modeles/Modele-Calendrier-UGSEL-vierge.xlsx` | Modèle Excel vierge pour le calendrier d’une nouvelle saison. |
+| `modeles/Calendrier-UGSEL-2026-2027.xlsx` | Le calendrier actuel au même format (base pour 2027-2028). |
 
-Version en ligne (artefact Claude, privé) : https://claude.ai/artifact/WFkBBjZ7zx7XsyxhiwRAK1
+**Démo :** `index.html` *est* la démo tant que `firebase: null`. Ouvert tel quel dans un navigateur, il fonctionne sur l'appareil seul (code enseignant `1234`). Les anciens fichiers `Demo-…html` ne sont plus utiles. La version en ligne ci-dessous est mise à jour à chaque modification.
+
+Version démo en ligne (artefact Claude, privé) : https://claude.ai/artifact/WFkBBjZ7zx7XsyxhiwRAK1
 
 Tableau des abréviations des établissements : https://claude.ai/artifact/37npbY6w21JaE1QdbPVGhU
 
 ## 3. Mise en ligne (Firebase)
 
 - **Configuration Firebase :** dans `index.html`, la ligne `firebase: null` du bloc `CONFIG` doit recevoir l'objet `firebaseConfig` de la console Firebase. Tant qu'elle reste à `null`, l'appli tourne en **mode démo** : les données restent sur le téléphone, sans partage.
-- **Règles de sécurité :** elles sont affichées dans l'appli. **Elles ont changé, il faut les recoller** dans la console Firebase (Realtime Database → Règles). Les changements portent sur :
-  - le prénom de l'élève qui saisit (`n`, 30 caractères au plus) ;
-  - les clés de poule ;
-  - les statistiques.
+- **Règles de sécurité :** fichier `database.rules.json` (copie dans l'en-tête de `index.html`). **Elles ont changé le 11/12/2026, il faut les recoller** dans la console Firebase. Changements :
+  - prénom obligatoire pour envoyer un score (`n`, 1 à 30 caractères) ;
+  - **le 1er score envoyé pour un match ne peut plus être remplacé** par un autre prénom (seul son auteur peut le renvoyer, l'enseignant peut tout corriger) ;
+  - un élève ne peut plus effacer un score envoyé.
 - **Vue élève :** il suffit d'ajouter `?eleve` à l'adresse.
 
 ## 4. Fonctions principales
@@ -55,10 +56,10 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
   2. Le QR code s'affiche, avec un bouton « ‹ Retour aux poules ».
   3. L'élève ou l'accompagnateur **doit donner son prénom** avant d'envoyer.
   4. Plusieurs téléphones peuvent saisir en même temps. Les autres voient « ⏳ Envoyé par Léa » ou « ✔ Validé ».
-  5. Remplacer le score de quelqu'un d'autre demande 2 appuis.
-- **Les scores envoyés sont validés automatiquement, pour tous les sports.** L'enseignant corrige ensuite si besoin.
-- À chaque envoi, l'enseignant voit l'alerte « ⚠️ Vérifiez les résultats de la Poule A envoyés par … », avec deux boutons : OK et Corriger.
-- ⚠️ À confirmer : au départ, la validation automatique ne concernait que le badminton.
+  5. **Le premier score envoyé compte.** Les envois suivants d'un autre élève sont refusés (« 🔒 Léa a déjà envoyé 3–1 : c'est ce score qui compte. Erreur ? Préviens l'enseignant. »). Le score est noté avec le prénom de l'élève.
+- **Les scores envoyés sont validés automatiquement, pour tous les sports (décision du 11/12/2026),** et apparaissent tout de suite dans le direct, sans attendre l'enseignant.
+- À chaque envoi, l'enseignant voit l'alerte « ⚠️ Vérifiez les résultats de la Poule A envoyés par … », avec deux boutons : OK et Corriger. Elle ne bloque rien : elle sert à revenir sur un score si besoin.
+- ⚠️ Limite : la validation se fait sur le téléphone d'un enseignant. **Il faut qu'au moins un enseignant ait l'appli ouverte** pendant la rencontre, sinon les scores attendent.
 
 ### Natation
 - Deux nageurs ne peuvent pas avoir la même place. Si on saisit une place déjà prise, les deux places sont échangées.
@@ -68,6 +69,7 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 - Actions positives à gauche, négatives à droite.
 - L'indice vaut les actions positives moins les actions négatives.
 - **Basket :** rebond offensif et rebond défensif sont séparés.
+- **Football :** carton jaune et carton rouge (séparés).
 - **Futsal :**
   - les fautes d'équipe sont comptées par mi-temps ;
   - le seuil avant penalty se règle de 1 à 15 (5 par défaut) ;
@@ -112,13 +114,10 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 - **Limite :** un tableau de poule, le tableau final ou le classement ne peut pas être coupé en deux.
 - **Commandes :** ◀ ⏸ ▶. Au clavier, les flèches, la barre d'espace et Échap.
 
-## 5. Questions en attente
+## 5. Décisions prises (11/12/2026)
 
-1. La **validation automatique** des scores envoyés par QR reste-t-elle pour tous les sports, ou seulement pour le badminton ?
-2. Actions de statistiques proposées mais pas encore validées :
-   - volley : « Point (autre) » ;
-   - basket : « Contre » ;
-   - foot : cartons jaune et rouge.
+1. Validation automatique des scores envoyés par QR : **tous les sports**, premier envoi retenu.
+2. Statistiques : foot → cartons jaune et rouge ajoutés. Volley et basket : **rien de plus**.
 
 ## 6. Idées d'amélioration proposées
 
@@ -127,6 +126,6 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 
 ## 7. Conseils pour la suite
 
-- Tester d'abord avec `Demo-Rencontres-UGSEL-Lozere.html` : le fichier s'ouvre directement dans le navigateur, sans Internet.
+- Tester d'abord avec la version démo en ligne, ou en ouvrant `index.html` directement dans le navigateur (sans Internet).
 - Après chaque modification, vérifier les deux vues, enseignant et élève (`?eleve`), en mode clair et en mode sombre.
 - Si des règles Firebase changent, les recoller en ligne : sinon les envois des élèves sont refusés.

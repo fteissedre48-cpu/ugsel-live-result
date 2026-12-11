@@ -5,3 +5,4 @@
 *.csv
 Thumbs.db
 desktop.ini
+!modeles/*.xlsx
