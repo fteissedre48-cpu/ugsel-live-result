@@ -1,0 +1,7 @@
+.claude/
+*.zip
+*.xlsx
+*.xls
+*.csv
+Thumbs.db
+desktop.ini

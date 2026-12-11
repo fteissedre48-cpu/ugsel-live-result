@@ -1,0 +1,106 @@
+# UGSEL Live Result (Lozère) : résumé pour reprendre le projet
+
+État au 10 décembre 2026. Le dernier changement fait est la diffusion en pages lisibles.
+
+## 1. Pour démarrer une nouvelle discussion
+
+1. Joindre **`index.html`** : c'est le logiciel complet, en un seul fichier.
+2. Joindre **ce résumé**.
+3. Écrire par exemple : « Voici mon appli UGSEL Live Result et son résumé. Modifie directement le fichier `index.html` et redonne-le-moi. »
+
+Le fichier HTML est la seule source. Il n'y a rien à compiler et aucun autre fichier n'est nécessaire.
+
+## 2. Les fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | **Logiciel principal.** Il fonctionne en ligne avec Firebase, sinon en mode démo sur le téléphone. |
+| `Demo-Rencontres-UGSEL-Lozere.html` | Démo côté enseignant, avec des données d'exemple. |
+| `Demo-Eleves-UGSEL-Lozere.html` | Démo côté élève. |
+| `Rencontres-UGSEL-Lozere-demo.zip` | Les 3 fichiers ci-dessus réunis. |
+
+Version en ligne (artefact Claude, privé) : https://claude.ai/artifact/WFkBBjZ7zx7XsyxhiwRAK1
+
+Tableau des abréviations des établissements : https://claude.ai/artifact/37npbY6w21JaE1QdbPVGhU
+
+## 3. Mise en ligne (Firebase)
+
+- **Configuration Firebase :** dans `index.html`, la ligne `firebase: null` du bloc `CONFIG` doit recevoir l'objet `firebaseConfig` de la console Firebase. Tant qu'elle reste à `null`, l'appli tourne en **mode démo** : les données restent sur le téléphone, sans partage.
+- **Règles de sécurité :** elles sont affichées dans l'appli. **Elles ont changé, il faut les recoller** dans la console Firebase (Realtime Database → Règles). Les changements portent sur :
+  - le prénom de l'élève qui saisit (`n`, 30 caractères au plus) ;
+  - les clés de poule ;
+  - les statistiques.
+- **Vue élève :** il suffit d'ajouter `?eleve` à l'adresse.
+
+## 4. Fonctions principales
+
+### Général
+- Calendrier des journées. Une journée reportée affiche **« report »**.
+- Mode clair ou sombre.
+- Les enseignants sont repérés par un code et les élèves ont une vue en lecture.
+- **Nom de l'enseignant :** il est demandé une seule fois par téléphone. Chaque résultat est ensuite signé (✍️ nom, ✏️ corrigé par).
+- **« 📋 Qui a saisi quoi ? »** sur la page du jour : récapitulatif par personne, corrections comprises.
+
+### Établissements
+- Les noms sont affichés en gras, en bleu, avec 🏫, sur trois écrans : le nombre d'équipes, le récapitulatif et les inscriptions individuelles.
+- Abréviations validées : Collège SC St Chély, Collège SP Mende, Collège ND Marvejols, Collège SPSP Langogne, Collège Ste M Meyrueis, Lycée SC St Chély, Lycée ND Mende, Lycée SPSP Langogne, Lycée Saint-Jo Marvejols, Lycée TN Marvejols.
+- La ville s'affiche en plus petit sur une 2e ligne, si bien qu'un nom ne prend jamais 3 lignes.
+
+### Sports collectifs et poules
+- Poules, phase finale et classement final.
+- **Saisie des résultats par QR code** (bouton « Saisie résultats » à côté de « +10 min ») :
+  1. On choisit la poule.
+  2. Le QR code s'affiche, avec un bouton « ‹ Retour aux poules ».
+  3. L'élève ou l'accompagnateur **doit donner son prénom** avant d'envoyer.
+  4. Plusieurs téléphones peuvent saisir en même temps. Les autres voient « ⏳ Envoyé par Léa » ou « ✔ Validé ».
+  5. Remplacer le score de quelqu'un d'autre demande 2 appuis.
+- **Les scores envoyés sont validés automatiquement, pour tous les sports.** L'enseignant corrige ensuite si besoin.
+- À chaque envoi, l'enseignant voit l'alerte « ⚠️ Vérifiez les résultats de la Poule A envoyés par … », avec deux boutons : OK et Corriger.
+- ⚠️ À confirmer : au départ, la validation automatique ne concernait que le badminton.
+
+### Natation
+- Deux nageurs ne peuvent pas avoir la même place. Si on saisit une place déjà prise, les deux places sont échangées.
+- Si deux chronos sont identiques, l'appli prévient qu'il faut départager.
+
+### Fiches statistiques (handball, basket, volley, futsal, football)
+- Actions positives à gauche, négatives à droite.
+- L'indice vaut les actions positives moins les actions négatives.
+- **Basket :** rebond offensif et rebond défensif sont séparés.
+- **Futsal :**
+  - les fautes d'équipe sont comptées par mi-temps ;
+  - le seuil avant penalty se règle de 1 à 15 (5 par défaut) ;
+  - une alerte prévient à la faute qui précède le penalty.
+
+### Diffusion sur vidéoprojecteur ou TV (bouton 📽, enseignant uniquement)
+- **Branchement :** téléphone relié en USB-C → HDMI, et le téléphone tenu en paysage.
+- **Choix des écrans :**
+  - en direct ;
+  - poules ;
+  - phase finale ;
+  - classement final ;
+  - tous les résultats du jour, tous sports.
+- **Défilement :** soit les écrans défilent, soit on reste sur un écran fixe. Chaque écran dure de 3 à 20 s (6 s par défaut).
+- **Bandeau :** l'activité, la catégorie et le lieu sont écrits en gros.
+- **Écrans vides :** ils sont sautés.
+- **Lisibilité :** le texte n'est jamais affiché trop petit. Si tout ne tient pas, l'écran passe en plusieurs pages (« page 2/4 ») qui tournent toutes seules.
+- **Limite :** un tableau de poule, le tableau final ou le classement ne peut pas être coupé en deux.
+- **Commandes :** ◀ ⏸ ▶. Au clavier, les flèches, la barre d'espace et Échap.
+
+## 5. Questions en attente
+
+1. La **validation automatique** des scores envoyés par QR reste-t-elle pour tous les sports, ou seulement pour le badminton ?
+2. Actions de statistiques proposées mais pas encore validées :
+   - volley : « Point (autre) » ;
+   - basket : « Contre » ;
+   - foot : cartons jaune et rouge.
+
+## 6. Idées d'amélioration proposées
+
+- Un bandeau défilant en bas de l'écran géant avec les derniers résultats de tous les sports.
+- Un écran « Prochains matchs » avec le terrain et l'heure, pour appeler les équipes.
+
+## 7. Conseils pour la suite
+
+- Tester d'abord avec `Demo-Rencontres-UGSEL-Lozere.html` : le fichier s'ouvre directement dans le navigateur, sans Internet.
+- Après chaque modification, vérifier les deux vues, enseignant et élève (`?eleve`), en mode clair et en mode sombre.
+- Si des règles Firebase changent, les recoller en ligne : sinon les envois des élèves sont refusés.
