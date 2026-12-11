@@ -1088,6 +1088,9 @@ html.fson,html.fson body{overflow:hidden}
 .m .tapt{text-align:center;font-size:11px;font-weight:700;color:#1d4ed8;line-height:1;margin:4px 0 -1px;pointer-events:none}
 @media (max-width:360px){.m[data-drop="1"] .tapt{margin-top:9px}}
 html.dark .m .tapt{color:#93c5fd}
+.mt{align-items:center;gap:6px}.mt>.tag,.mt>span:last-child{flex:none;white-space:nowrap}
+@media (max-width:350px){.mt .tapt2{font-size:10.5px}.mt{gap:4px}}.mt .tapt2{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:700;color:#1d4ed8;pointer-events:none}
+html.dark .mt .tapt2{color:#93c5fd}
 .m.flipm{position:relative;will-change:transform}
 .m.flipu{z-index:3}.m.flipd{z-index:2}
 .m.flipw{z-index:4;box-shadow:0 0 0 2px #f59e0b,0 6px 18px rgba(0,0,0,.18)!important;transition:box-shadow .9s}
@@ -5049,8 +5052,7 @@ function pxDraw(){ // page élève du QR code : prénom, puis la liste des match
         <button class="btn s full fsp" onclick="A.fsPx('${m.id}')">⛶ Compter les points en direct (plein écran)</button>
         <button class="btn s full" onclick="A.pxTog('${m.id}')">Fermer</button></div>` : '';
     return `<div class="m ${m.status}${tap?' tap':''}${open?' pxop':''}${nx===m&&!open?' pxnx2':''}" data-mid="${m.id}" ${tap?`onclick="A.pxTog('${m.id}')"`:''}>
-      <div class="mt"><span class="tag">${t?fmt(t.start):''}${nx===m?' · '+(m.status==='encours'?'en cours':'prochain'):''}</span><span>${k!=null?'Terrain '+cp.terr[m.id]:''}</span></div>
-      ${tap&&!open&&!mp?'<div class="tapt">✏️ toucher pour saisir le score</div>':''}
+      <div class="mt"><span class="tag">${t?fmt(t.start):''}${nx===m?' · '+(m.status==='encours'?'en cours':'prochain'):''}</span>${tap&&!open&&!mp?'<span class="tapt2">✏️ saisir le score</span>':''}<span>${k!=null?'Terrain '+cp.terr[m.id]:''}</span></div>
       <div class="mm"><div class="ta ${wA?'w':''}">${sideName(cp.an,r.a)}</div><div class="sc">${sc}</div><div class="tb ${wB?'w':''}">${sideName(cp.an,r.b)}</div></div>${info}${ed}</div>`; }).join('')+`</div>`;
   openModal(h+`</div>`, true); }
 const prOps = {
@@ -5860,8 +5862,8 @@ function mrow(c, cp, m, fix){
   const click = Store.teacher ? `onclick="A.openMatch('${c.id}','${m.id}'${fix?',1':''})"` : ''; // match terminé : correction seulement via « Corriger un résultat »
   const drop = Store.teacher && k!=null && m.status==='prevu'; // seuls les matchs commencés ou joués sont figés
   return `<div class="m ${m.status} ${Store.teacher&&(fix||m.status!=='termine')?'tap':''}" ${click} data-mid="${m.id}" ${drop?'data-drop="1"':''}>
-    <div class="mt"><span class="tag">${tag}</span><span>${k!=null?`Terrain ${cp.terr[m.id]}`:''}${Store.teacher && m.status==='prevu' && k!=null?`<span class="grip" onpointerdown="gripDown(event,'${c.id}','${m.id}')" onclick="event.stopPropagation()" role="button" aria-label="Glisser pour déplacer ce match" title="Glisser pour déplacer">⠿</span>`:''}${Store.teacher && (m.status==='prevu'||m.status==='encours')?`<button class="mx" onclick="event.stopPropagation();A.askDel('${c.id}','${m.id}')" aria-label="Supprimer ce match" title="Supprimer ce match">✕</button>`:''}</span></div>
-    ${Store.teacher && !fix && (m.status==='prevu'||m.status==='encours') && r.a.id && r.b.id ? '<div class="tapt">✏️ cliquer pour saisir le score</div>' : ''}<div class="mm"><div class="ta ${wA?'w':''}">${sideName(cp.an,r.a)}</div><div class="sc">${sc}</div><div class="tb ${wB?'w':''}">${sideName(cp.an,r.b)}</div></div>${prRow(c,m)}</div>`;
+    <div class="mt"><span class="tag">${tag}</span>${Store.teacher && !fix && (m.status==='prevu'||m.status==='encours') && r.a.id && r.b.id ? '<span class="tapt2">✏️ saisir le score</span>' : ''}<span>${k!=null?`Terrain ${cp.terr[m.id]}`:''}${Store.teacher && m.status==='prevu' && k!=null?`<span class="grip" onpointerdown="gripDown(event,'${c.id}','${m.id}')" onclick="event.stopPropagation()" role="button" aria-label="Glisser pour déplacer ce match" title="Glisser pour déplacer">⠿</span>`:''}${Store.teacher && (m.status==='prevu'||m.status==='encours')?`<button class="mx" onclick="event.stopPropagation();A.askDel('${c.id}','${m.id}')" aria-label="Supprimer ce match" title="Supprimer ce match">✕</button>`:''}</span></div>
+    <div class="mm"><div class="ta ${wA?'w':''}">${sideName(cp.an,r.a)}</div><div class="sc">${sc}</div><div class="tb ${wB?'w':''}">${sideName(cp.an,r.b)}</div></div>${prRow(c,m)}</div>`;
 }
 
 const isToday = c => dd(c.date)===todayISO();

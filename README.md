@@ -81,7 +81,7 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
   - une alerte prévient à la faute qui précède le penalty.
 
 ### Saisie du score
-- **Enseignant** : sur chaque match à jouer, un petit repère bleu **« ✏️ cliquer pour saisir le score »**, centré juste au-dessus de l'horaire (invisible côté élèves).
+- **Enseignant** : sur chaque match à jouer, un petit repère bleu **« ✏️ saisir le score »** sur la ligne du haut, entre « Poule A » et « Terrain 1 » (même repère côté élèves sur la page du QR code).
 - **Glisser-déposer (poignée ⠿)** : après le dépôt, on voit les lignes glisser vers leur nouvelle place en 0,7 s. Le match déplacé est surligné en orange, l'autre ligne part dans l'autre sens. Même animation pour « ↶ Annuler ».
 - **Élèves** : le bouton s'appelle **« Saisie score par les élèves »** (fenêtre et QR code renommés pareil).
 - **Plein écran** (bouton « ⛶ Saisie en plein écran » dans la fenêtre d'un match, et « ⛶ Compter les points en plein écran » côté élève) :
