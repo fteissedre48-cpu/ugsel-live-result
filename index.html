@@ -2697,8 +2697,16 @@ return qrcode;
 const CONFIG = {
   titre: "UGSEL Live Result",
   logo: "", // logo officiel UGSEL Lozère (adresse d'une image ou data:image/png;base64,…) ; vide = logo texte
-  firebase: null,               // ← coller ici l'objet firebaseConfig (voir en-tête du fichier)
-  teacherEmail: "enseignants@exemple.fr", // compte Firebase partagé des enseignants
+  firebase: {
+    apiKey: "AIzaSyBMv99IwDCQUYBLDDXvKL19kx9Kle_7Nrg",
+    authDomain: "ugsel-live-result.firebaseapp.com",
+    databaseURL: "https://ugsel-live-result-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "ugsel-live-result",
+    storageBucket: "ugsel-live-result.firebasestorage.app",
+    messagingSenderId: "420960721475",
+    appId: "1:420960721475:web:fde8400af59184fbe212f6"
+  },               // ← coller ici l'objet firebaseConfig (voir en-tête du fichier)
+  teacherEmail: "enseignants@ugsel-live-result.firebaseapp.com", // compte Firebase partagé des enseignants
   // Établissements UGSEL Lozère proposés à la préparation d'une rencontre.
   // nom : nom complet · court : nom des équipes (« Lycée Sacré-Cœur 1, 2… ») · abr : affiché sur petit écran
   // C = collèges (benjamins, minimes) · L = lycées (cadets-juniors filles et garçons)
