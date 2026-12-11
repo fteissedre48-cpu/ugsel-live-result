@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3d6b">
-<link rel="manifest" href="manifest.webmanifest">
+<script>/* appli à installer : version enseignants (?prof) ou élèves/public */
+(function(){ var pr=false; try{ pr=/[?&]prof\b/.test(location.search) || (!/[?&]eleve\b/.test(location.search) && localStorage.getItem('rv_profdevice')==='1'); }catch(e){}
+  document.write('<link rel="manifest" href="'+(pr?'manifest-prof.webmanifest':'manifest.webmanifest')+'">'); })();</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="UGSEL Live">
@@ -203,6 +205,15 @@ textarea.in{min-height:140px;font-size:14px}
 .stp{display:flex;align-items:center;gap:6px}
 .stp button{width:46px;height:46px;border-radius:12px;border:0;background:#e8eefc;font-size:24px;font-weight:700;color:var(--p);cursor:pointer}
 .stp input{width:64px;height:46px;text-align:center;font-size:22px;font-weight:800;border:1px solid var(--ln);border-radius:10px}
+#inst{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:520px;margin:0 auto}
+#inst[hidden]{display:none}
+#inst img{width:44px;height:44px;border-radius:10px;flex:none;border:1px solid var(--ln)}
+#inst .ins-t{flex:1 1 180px;min-width:0;font-size:13.5px;line-height:1.35}#inst .ins-t b{display:inline}#inst .ins-t>b{display:block;font-size:15px;margin-bottom:2px}
+#inst svg{width:16px;height:16px;vertical-align:-3px}
+#inst .ins-b{display:flex;gap:6px;margin-left:auto}
+#inst button{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:9px 12px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer;min-height:40px}
+#inst button.ok{background:var(--p2);border-color:var(--p2);color:#fff}
+body.hasnav #inst{bottom:calc(86px + env(safe-area-inset-bottom))}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw}
 #toast.show{opacity:1}
 .fab{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));background:#f59e0b;color:#111;border:0;border-radius:99px;padding:13px 18px;font-weight:750;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:15}
@@ -7184,6 +7195,39 @@ setInterval(()=>{ if (Store.mode==='poll' && !document.hidden) renderStatus(); }
 if (/[?&]prof\b/.test(location.search)) lsSet('rv_profdevice','1');
 Store.init();
 render(true);
+</script>
+<div id="inst" hidden></div>
+<script>
+/* ======================= INSTALLER L'APPLI SUR LE TÉLÉPHONE =======================
+   Android (Chrome, Samsung) : bouton « Installer » → fenêtre du téléphone → icône sur l'écran d'accueil.
+   iPhone (Safari) : pas d'installation directe possible, on explique le geste (Partager → Sur l'écran d'accueil).
+   Rien ne s'affiche : dans l'appli déjà installée, sur ordinateur, dans la démo claude.ai, ou après « Plus tard » (14 jours). */
+(function(){
+  var el=document.getElementById('inst'), evt=null;
+  var ls=function(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
+  var inApp=function(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; };
+  var iOS=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var mobile=iOS || /Android/i.test(navigator.userAgent);
+  var framed=false; try{ framed=window.top!==window.self; }catch(e){ framed=true; }
+  if (location.protocol==='https:' && 'serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(function(){});
+  var later=function(){ return +(ls('rv_inst_later')||0) > Date.now(); };
+  var hide=function(){ el.hidden=true; el.innerHTML=''; };
+  var show=function(){
+    if (inApp() || framed || later() || !mobile || location.protocol!=='https:') return;
+    if (!iOS && !evt) return;
+    var prof=/[?&]prof\b/.test(location.search) || ls('rv_profdevice')==='1';
+    el.innerHTML='<img src="icons/icon-192.png" alt=""><div class="ins-t"><b>Installer UGSEL Live'+(prof?' (enseignants)':'')+'</b><span>'
+      +(iOS?'Touchez <b>Partager</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> puis <b>«&nbsp;Sur l’écran d’accueil&nbsp;»</b>.'
+           :'Une icône sur votre téléphone, comme une appli : résultats, direct et calendrier en un geste.')
+      +'</span></div><div class="ins-b">'+(iOS?'':'<button class="ok" id="inst_go">Installer</button>')+'<button id="inst_no">Plus tard</button></div>';
+    el.hidden=false;
+    document.getElementById('inst_no').onclick=function(){ ls('rv_inst_later', String(Date.now()+14*864e5)); hide(); };
+    var g=document.getElementById('inst_go'); if (g) g.onclick=function(){ if(!evt) return hide(); evt.prompt(); evt.userChoice.then(function(){ evt=null; hide(); }); };
+  };
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); evt=e; setTimeout(show, 2500); });
+  window.addEventListener('appinstalled', hide);
+  if (iOS) setTimeout(show, 4000);
+})();
 </script>
 </body>
 </html>
