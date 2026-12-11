@@ -10,6 +10,9 @@ Il faut deux choses :
 
 ## Étape 1 · Créer la base Firebase (15 min)
 
+> **État au 11/12/2026 :** projet `ugsel-live-result` créé, configuration déjà dans `index.html`, compte enseignants : `enseignants@ugsel-live-result.firebaseapp.com`.
+> **Reste à vérifier :** ce compte existe bien dans Authentication → Utilisateurs, l'inscription est désactivée (point 5), et **les règles de `database.rules.json` sont collées** avec l'UID (point 6).
+
 1. Va sur https://console.firebase.google.com et connecte-toi avec un compte Google, de préférence celui de l'UGSEL plutôt qu'un compte perso.
 2. **Créer un projet** : nom `ugsel-lozere` (par exemple). Google Analytics : **non**.
 3. Menu de gauche → **Créer** (Build) → **Realtime Database** → **Créer une base de données**.
