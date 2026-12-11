@@ -25,32 +25,30 @@
      {
        "rules": {
          "comps": { ".read": true, ".indexOn": ["date"],
-                    ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
-         "files": { ".read": true, ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
-         "meta":  { ".read": true, ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
-         "statkeys": { ".read":  "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
-                       ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
-         "stats": { ".read":  "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
-                    ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+                    ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
+         "files": { ".read": true, ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
+         "meta":  { ".read": true, ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
+         "statkeys": { ".read":  "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
+                       ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
+         "stats": { ".read":  "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
+                    ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
            "$m": { "$k": { ".read":  "root.child('statkeys').child($m).val() === $k",
                            ".write": "root.child('statkeys').child($m).val() === $k",
              "ev": { "$e": { ".validate": "newData.hasChildren(['a','s','n','t']) && newData.child('a').isString() && newData.child('a').val().length < 8 && newData.child('n').isNumber()" } } } } },
-         "pkeys": { ".read":  "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
-                    ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'" },
-         "pres": { ".read":  "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
-                   ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+         "pkeys": { ".read":  "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
+                    ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
+         "pres": { ".read":  "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
+                   ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
            "$c": { "$p": { "$k": { ".read": "root.child('pkeys').child($c).child($p).val() === $k",
              "$m": { ".write": "root.child('pkeys').child($c).child($p).val() === $k && newData.exists() && (!data.exists() || data.child('n').val() === newData.child('n').val())",
                      ".validate": "newData.hasChildren(['a','b','t','n']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 30" } } } } },
-         "pub": { ".read": true, ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+         "pub": { ".read": true, ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
            "$c": { "$m": { ".write": "newData.exists() && newData.child('p').isString() && root.child('pkeys').child($c).child(newData.child('p').val()).exists() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('n').val() === newData.child('n').val() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('a').val() === newData.child('a').val() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('b').val() === newData.child('b').val() && (!data.exists() || data.child('n').val() === newData.child('n').val())",
                            ".validate": "newData.hasChildren(['a','b','t','n','p']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('t').isNumber() && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 30 && newData.child('p').val().length <= 20" } } }
        }
      }
-     Remplacer UID_ENSEIGNANTS (12 fois) par l'« UID utilisateur » du compte
-     créé à l'étape 3 (Authentication → Utilisateurs). IMPORTANT : avec
-     seulement "auth != null", n'importe qui pourrait se créer un compte avec
-     la clé publique de cette page, puis tout modifier ou tout effacer.
+     Seul le compte dont l'e-mail est écrit dans ces règles (= CONFIG.teacherEmail)
+     peut modifier. Si cet e-mail change, le changer aussi dans les règles (12 fois).
   3. Build → Authentication → Email/Mot de passe → activer, puis
      "Ajouter un utilisateur" : ex. enseignants@votre-domaine.fr + mot de passe
      (ce mot de passe = celui que les enseignants taperont).

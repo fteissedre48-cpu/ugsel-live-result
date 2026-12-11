@@ -11,7 +11,8 @@ Il faut deux choses :
 ## Étape 1 · Créer la base Firebase (15 min)
 
 > **État au 11/12/2026 :** projet `ugsel-live-result` créé, configuration déjà dans `index.html`, compte enseignants : `enseignants@ugsel-live-result.firebaseapp.com`.
-> **Reste à vérifier :** ce compte existe bien dans Authentication → Utilisateurs, l'inscription est désactivée (point 5), et **les règles de `database.rules.json` sont collées** avec l'UID (point 6).
+> **Reste à vérifier :** ce compte existe bien dans Authentication → Utilisateurs, l'inscription est désactivée (point 5), et **les règles de `database.rules.json` sont collées** (point 6, copier-coller tel quel).
+> GitHub Pages : **actif**, chaque envoi sur `main` est publié automatiquement.
 
 1. Va sur https://console.firebase.google.com et connecte-toi avec un compte Google, de préférence celui de l'UGSEL plutôt qu'un compte perso.
 2. **Créer un projet** : nom `ugsel-lozere` (par exemple). Google Analytics : **non**.
@@ -20,11 +21,10 @@ Il faut deux choses :
    - Mode : **verrouillé** (on colle les vraies règles à l'étape 6).
 4. Menu de gauche → **Authentication** → **Commencer** → **E-mail/Mot de passe** → activer (seulement la 1re ligne) → Enregistrer.
 5. Toujours dans Authentication :
-   - onglet **Utilisateurs** → **Ajouter un utilisateur** : une adresse e-mail (ex. `enseignants.ugsel48@gmail.com`, elle n'a même pas besoin d'exister) et un **mot de passe**. C'est ce mot de passe que les enseignants taperont dans l'appli. Note-le, mais **ne me l'envoie pas** ;
-   - copie l'**UID utilisateur** affiché dans la liste (une suite de lettres et de chiffres) ;
+   - onglet **Utilisateurs** → **Ajouter un utilisateur** : l'adresse **`enseignants@ugsel-live-result.firebaseapp.com`** (exactement celle-ci : elle est dans l'appli et dans les règles ; elle n'a pas besoin d'exister vraiment) et un **mot de passe**. C'est ce mot de passe que les enseignants taperont dans l'appli. Note-le, mais **ne me l'envoie pas** ;
    - onglet **Paramètres** → **Actions des utilisateurs** → **décocher « Activer la création (inscription) »** → Enregistrer. Sans ça, n'importe qui pourrait se créer un compte.
 6. **Règles** : Realtime Database → onglet **Règles** → tout effacer, coller le contenu de `database.rules.json` → **Publier**.
-   Avant de publier, remplace `UID_ENSEIGNANTS` (12 fois) par l'UID copié à l'étape 5. Le plus simple : envoie-moi l'UID et je te redonne le fichier prêt à coller.
+   Le fichier est **prêt à coller tel quel** : il autorise seulement le compte `enseignants@ugsel-live-result.firebaseapp.com`. Lien direct pour copier : https://raw.githubusercontent.com/fteissedre48-cpu/ugsel-live-result/main/database.rules.json
 7. Roue dentée (en haut à gauche) → **Paramètres du projet** → en bas **Vos applications** → icône **`</>`** (Web) → surnom `ugsel-live` → **Enregistrer l'appli** (sans Firebase Hosting).
    Firebase affiche un bloc `const firebaseConfig = { apiKey: …, authDomain: …, databaseURL: …, … };`.
    ⚠️ Vérifie que la ligne **`databaseURL`** est présente. Si elle manque, recopie l'adresse affichée en haut de l'onglet Realtime Database (`https://….europe-west1.firebasedatabase.app`).
@@ -32,7 +32,6 @@ Il faut deux choses :
 **À m'envoyer dans la discussion :**
 - le bloc `firebaseConfig` (ce n'est pas un secret : il est fait pour être dans une page web, ce sont les règles qui protègent la base) ;
 - l'adresse e-mail du compte enseignants ;
-- l'UID utilisateur.
 
 Je les mets dans `index.html` et je te prépare les règles prêtes à coller.
 

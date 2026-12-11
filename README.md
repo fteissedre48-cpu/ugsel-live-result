@@ -18,7 +18,7 @@ Le fichier HTML est la seule source. Il n'y a rien à compiler et aucun autre fi
 | `index.html` | **Logiciel principal.** Il fonctionne en ligne avec Firebase, sinon en mode démo sur le téléphone. |
 | `LANCEMENT.md` | **Pas à pas pour la mise en ligne** (Firebase + GitHub Pages), liens à donner, scénario de test. |
 | `manifest.webmanifest`, `icons/` | Rendent l'appli installable sur l'écran d'accueil des téléphones. |
-| `database.rules.json` | Règles de sécurité Firebase, à coller dans la console (Realtime Database → Règles) après avoir remplacé `UID_ENSEIGNANTS` (12 fois). |
+| `database.rules.json` | Règles de sécurité Firebase, à coller dans la console (Realtime Database → Règles) tel quel : seul le compte `enseignants@ugsel-live-result.firebaseapp.com` peut modifier. |
 | `modeles/Modele-Calendrier-UGSEL-vierge.xlsx` | Modèle Excel vierge pour le calendrier d’une nouvelle saison. |
 | `modeles/Calendrier-UGSEL-2026-2027.xlsx` | Le calendrier actuel au même format (base pour 2027-2028). |
 
