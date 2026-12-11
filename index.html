@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b3d6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UGSEL Live">
 <title>UGSEL Live Result</title>
 <meta name="claude:search" content="Application de résultats sportifs en direct pour des rencontres scolaires : calendrier des journées, poules, phases finales, classements, natation et fiches statistiques. Les enseignants saisissent les scores, les élèves les envoient par QR code. Diffusion sur vidéoprojecteur.">
 <!--
@@ -37,10 +41,13 @@
                    ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
            "$c": { "$p": { "$k": { ".read": "root.child('pkeys').child($c).child($p).val() === $k",
              "$m": { ".write": "root.child('pkeys').child($c).child($p).val() === $k && newData.exists() && (!data.exists() || data.child('n').val() === newData.child('n').val())",
-                     ".validate": "newData.hasChildren(['a','b','t','n']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 30" } } } } }
+                     ".validate": "newData.hasChildren(['a','b','t','n']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 30" } } } } },
+         "pub": { ".read": true, ".write": "auth != null && auth.uid === 'UID_ENSEIGNANTS'",
+           "$c": { "$m": { ".write": "newData.exists() && newData.child('p').isString() && root.child('pkeys').child($c).child(newData.child('p').val()).exists() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('n').val() === newData.child('n').val() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('a').val() === newData.child('a').val() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('b').val() === newData.child('b').val() && (!data.exists() || data.child('n').val() === newData.child('n').val())",
+                           ".validate": "newData.hasChildren(['a','b','t','n','p']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('t').isNumber() && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 30 && newData.child('p').val().length <= 20" } } }
        }
      }
-     Remplacer UID_ENSEIGNANTS (11 fois) par l'« UID utilisateur » du compte
+     Remplacer UID_ENSEIGNANTS (12 fois) par l'« UID utilisateur » du compte
      créé à l'étape 3 (Authentication → Utilisateurs). IMPORTANT : avec
      seulement "auth != null", n'importe qui pourrait se créer un compte avec
      la clé publique de cette page, puis tout modifier ou tout effacer.
@@ -56,7 +63,8 @@
   secret. Il permet d'écrire les stats de ce match seulement (stats/…),
   sans compte. « Retirer l'accès » change le jeton.
   RÉSULTATS DE POULE PAR UN ÉLÈVE : même principe, un QR code par poule
-  (pkeys/…, pres/…). Le 1er score envoyé pour un match compte (validé d'office),
+  (pkeys/…, pres/…, pub/…). Le 1er score envoyé pour un match compte (validé d'office) :
+  il est copié dans pub/ (lisible par tous) et s'affiche tout de suite, même sans enseignant connecté ;
   les envois suivants d'un autre prénom sont refusés ; l'enseignant corrige au besoin.
   NB : l'offre Spark limite à 100 connexions simultanées. Les élèves n'en
   ouvrent aucune : toutes les ~25 s (CONFIG.pollSec) ils lisent un petit
@@ -3063,23 +3071,39 @@ const Store = {
       // 1) compteur de version : rien n'a changé → aucun téléchargement
       let rev = null; try { rev = await get('/meta/rev.json'); } catch(e) {} if (rev === 'null') rev = null;
       if (this.mode !== 'poll') return;
-      if (rev && rev === this._rev && this.ready) { this.lastOk = Date.now(); this.pollErr = false; renderStatus(); return; }
+      if (rev && rev === this._rev && this.ready) { this.lastOk = Date.now(); this.pollErr = false; await this.pollPub(get); renderStatus(); return; }
       // 2) a changé : les 7 derniers jours seulement ; tout l'historique au démarrage puis toutes les 10 min
       const full = !this.ready || !rev || Date.now() - (this._fullAt||0) > 600000, from = full ? this.since() : this.recent();
       const txt = await get('/comps.json' + qs(from));
       if (this.mode !== 'poll') return;
       this.lastOk = Date.now(); this.pollErr = false; this._rev = rev;
       if (from + txt !== this._raw || !this.ready) { this._raw = from + txt; const got = this.parse(JSON.parse(txt));
-        if (full) { this.comps = got; this._fullAt = Date.now(); }
-        else { for (const k in this.comps) if ((this.comps[k].date||'') >= from) delete this.comps[k]; Object.assign(this.comps, got); }
-        this.ready = true; this.emit(); }
-      else renderStatus();
+        if (full) { this._base = got; this._fullAt = Date.now(); }
+        else { const B = this._base || {}; for (const k in B) if ((B[k].date||'') >= from) delete B[k]; Object.assign(B, got); this._base = B; }
+        await this.pollPub(get, true); this.ready = true; this.emit(); }
+      else { await this.pollPub(get); renderStatus(); }
     } catch(e) {
       console.warn('Actualisation impossible :', e.message || e);
       this.pollErr = true;
       if (!this.ready) { this.ready = true; this.emit(); } else renderStatus();
     } finally { clearTimeout(to); this._busy = false; this.schedule(); }
   },
+
+  // Scores envoyés par les élèves (QR code) pas encore repris par un enseignant : /pub, lisible par tous.
+  // Ils comptent tout de suite dans le direct et les classements ; l'enseignant les reprend (ou corrige) ensuite.
+  async pollPub(get, force){
+    let t = null; try { t = await get('/pub.json'); } catch(e) { if (!force) return; }
+    if (this.mode !== 'poll') return;
+    if (!force && t === this._pubRaw) return;
+    this._pubRaw = t; let P = {}; try { P = JSON.parse(t) || {}; } catch(e) {}
+    const out = Object.assign({}, this._base || {});
+    for (const cid in P) { const c0 = out[cid]; if (!c0 || !c0.matches) continue; let c = null;
+      for (const mid in (P[cid]||{})) { const v = P[cid][mid], i = c0.matches.findIndex(m=>m.id===mid), m = c0.matches[i];
+        if (!m || !v || m.phase!=='poule' || m.poule!==v.p || m.status==='termine' || m.status==='annule') continue;
+        const a = Math.max(0, +v.a||0), b = Math.max(0, +v.b||0); if (a===b && !(c0.settings||{}).draw) continue;
+        if (!c) c = out[cid] = JSON.parse(JSON.stringify(c0));
+        Object.assign(c.matches[i], {sa:a, sb:b, tb:null, forfait:null, status:'termine', at:+v.t||Date.now(), src:'px', by:String(v.n||'').slice(0,20)||null, fixBy:null, pub:true}); } }
+    this.comps = out; if (!force) this.emit(); },
 
   /* --- enseignant connecté : connexion permanente (mises à jour instantanées) --- */
   async startLive(){
@@ -4901,12 +4925,14 @@ const PR_IO = {
     return (await r.json())||{}; },
   async put(cid, P, tok, mid, val){
     if (Store.mode==='demo'){ const o=prLocal(); if (((o.keys||{})[cid]||{})[P]!==tok) throw new Error('refus'); o.data=o.data||{}; const d=o.data[cid+'/'+P+'/'+tok]=o.data[cid+'/'+P+'/'+tok]||{}; if (val===null) delete d[mid]; else d[mid]=val; prLocalSet(o); return; }
-    if (!this.rest()){ const r=firebase.database().ref('pres/'+cid+'/'+P+'/'+tok+'/'+mid); await (val===null ? r.remove() : r.set(val)); return; }
-    const r=await fetch(stBase()+'/pres/'+cid+'/'+P+'/'+tok+'/'+mid+'.json', {method: val===null?'DELETE':'PUT', body: val===null?undefined:JSON.stringify(val)});
+    const up={['pres/'+cid+'/'+P+'/'+tok+'/'+mid]:val, ['pub/'+cid+'/'+mid]:val===null?null:{...val, p:P}}; // pub : visible de tous tout de suite
+    if (!this.rest()){ await firebase.database().ref().update(up); return; }
+    const r=await fetch(stBase()+'/.json', {method:'PATCH', body:JSON.stringify(up)});
     if (r.status===401||r.status===403) throw new Error('refus'); if (!r.ok) throw new Error('HTTP '+r.status); },
   async rotate(cid, P){ const t=stTok();
     if (Store.mode==='demo'){ const o=prLocal(); o.keys=o.keys||{}; (o.keys[cid]=o.keys[cid]||{})[P]=t; Object.keys(o.data||{}).forEach(k=>{ if (k.startsWith(cid+'/'+P+'/')) delete o.data[k]; }); prLocalSet(o); return t; }
-    const db=firebase.database(); await db.ref('pkeys/'+cid+'/'+P).set(t); await db.ref('pres/'+cid+'/'+P).remove(); return t; }
+    const db=firebase.database(); await db.ref('pkeys/'+cid+'/'+P).set(t); await db.ref('pres/'+cid+'/'+P).remove();
+    const c=Store.comps[cid], up={}; ((c&&c.matches)||[]).forEach(m=>{ if (m.poule===P) up['pub/'+cid+'/'+m.id]=null; }); if (Object.keys(up).length) await db.ref().update(up).catch(()=>{}); return t; }
 };
 const prPoules = c => [...new Set(c.matches.filter(m=>m.phase==='poule' && m.status!=='annule').map(m=>m.poule))].filter(Boolean).sort();
 const prPlayers = (c, P) => c.teams.filter(t=>t.poule===P && !t.out).map(t=>t.name).sort((a,b)=>a.localeCompare(b,'fr'));

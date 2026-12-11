@@ -1,6 +1,6 @@
 # UGSEL Live Result (Lozère) : résumé pour reprendre le projet
 
-État au 11 décembre 2026. Derniers changements : le 1er score envoyé par QR code compte (les suivants sont refusés), cartons jaune et rouge au foot, règles Firebase dans `database.rules.json`, fichiers Excel dans `modeles/`.
+État au 11 décembre 2026. Derniers changements : **préparation du test en ligne** (voir `LANCEMENT.md`), scores des élèves visibles par tous même sans enseignant connecté, appli installable sur téléphone, 1er score envoyé par QR = celui qui compte, cartons jaune et rouge au foot.
 
 ## 1. Pour démarrer une nouvelle discussion
 
@@ -16,7 +16,9 @@ Le fichier HTML est la seule source. Il n'y a rien à compiler et aucun autre fi
 | Fichier | Rôle |
 |---|---|
 | `index.html` | **Logiciel principal.** Il fonctionne en ligne avec Firebase, sinon en mode démo sur le téléphone. |
-| `database.rules.json` | Règles de sécurité Firebase, à coller dans la console (Realtime Database → Règles) après avoir remplacé `UID_ENSEIGNANTS` (11 fois). |
+| `LANCEMENT.md` | **Pas à pas pour la mise en ligne** (Firebase + GitHub Pages), liens à donner, scénario de test. |
+| `manifest.webmanifest`, `icons/` | Rendent l'appli installable sur l'écran d'accueil des téléphones. |
+| `database.rules.json` | Règles de sécurité Firebase, à coller dans la console (Realtime Database → Règles) après avoir remplacé `UID_ENSEIGNANTS` (12 fois). |
 | `modeles/Modele-Calendrier-UGSEL-vierge.xlsx` | Modèle Excel vierge pour le calendrier d’une nouvelle saison. |
 | `modeles/Calendrier-UGSEL-2026-2027.xlsx` | Le calendrier actuel au même format (base pour 2027-2028). |
 
@@ -32,7 +34,10 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 - **Règles de sécurité :** fichier `database.rules.json` (copie dans l'en-tête de `index.html`). **Elles ont changé le 11/12/2026, il faut les recoller** dans la console Firebase. Changements :
   - prénom obligatoire pour envoyer un score (`n`, 1 à 30 caractères) ;
   - **le 1er score envoyé pour un match ne peut plus être remplacé** par un autre prénom (seul son auteur peut le renvoyer, l'enseignant peut tout corriger) ;
-  - un élève ne peut plus effacer un score envoyé.
+  - un élève ne peut plus effacer un score envoyé ;
+  - nouveau nœud `pub` : copie publique des scores envoyés, acceptée seulement si elle est identique au score déposé avec le bon jeton.
+- Règles testées sur l'émulateur Firebase (16 cas : envois, refus, lectures, droits enseignant).
+- **Adresse prévue :** https://fteissedre48-cpu.github.io/ugsel-live-result/ (élèves `?eleve`, enseignants `?prof`).
 - **Vue élève :** il suffit d'ajouter `?eleve` à l'adresse.
 
 ## 4. Fonctions principales
@@ -59,7 +64,7 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
   5. **Le premier score envoyé compte.** Les envois suivants d'un autre élève sont refusés (« 🔒 Léa a déjà envoyé 3–1 : c'est ce score qui compte. Erreur ? Préviens l'enseignant. »). Le score est noté avec le prénom de l'élève.
 - **Les scores envoyés sont validés automatiquement, pour tous les sports (décision du 11/12/2026),** et apparaissent tout de suite dans le direct, sans attendre l'enseignant.
 - À chaque envoi, l'enseignant voit l'alerte « ⚠️ Vérifiez les résultats de la Poule A envoyés par … », avec deux boutons : OK et Corriger. Elle ne bloque rien : elle sert à revenir sur un score si besoin.
-- ⚠️ Limite : la validation se fait sur le téléphone d'un enseignant. **Il faut qu'au moins un enseignant ait l'appli ouverte** pendant la rencontre, sinon les scores attendent.
+- **Même sans enseignant connecté**, le score envoyé s'affiche tout de suite chez tout le monde (direct, classements), marqué « 📲 Saisi par Léa ». Dès qu'un téléphone enseignant s'ouvre, il reprend ces scores et affiche l'alerte.
 
 ### Natation
 - Deux nageurs ne peuvent pas avoir la même place. Si on saisit une place déjà prise, les deux places sont échangées.
