@@ -993,6 +993,67 @@ html .m .mm .abv .vil{display:block;margin-top:1px;font-size:max(10.5px,.72em)}
 .stfl{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px}
 .stfl button{width:30px;height:30px;border:0;border-radius:8px;background:var(--card,#fff);color:var(--tx);box-shadow:inset 0 0 0 1.5px var(--ln);font:inherit;font-weight:900;cursor:pointer}
 #tv .tvpg{font-weight:800;font-size:min(2.6vw,4vh);color:inherit;white-space:nowrap}#tv .tvpg:not(:empty){background:rgba(255,255,255,.22);padding:.1em .5em;border-radius:99px;margin-right:10px}
+/* calendriers des saisons */
+.calb{margin-top:10px}
+.calsn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;margin:8px 0;background:var(--card)}
+.calsn.cur{border-color:var(--p);box-shadow:0 0 0 1px var(--p) inset}
+.calsn b{font-size:17px}.calsn small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+.calsb{display:flex;gap:6px;flex:0 0 auto}.calsb .btn{padding:7px 10px;min-height:0}
+.calh{margin:18px 0 6px;font-size:15px}
+.calst{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.45}.calst li{margin:3px 0}
+.calsum{font-size:16px;margin:4px 0 10px}.calsum small{color:var(--mu)}
+.calbx{border-radius:12px;padding:9px 12px;margin:8px 0;font-size:14px}
+.calbx.bad{background:#fee2e2;color:#7f1d1d}.calbx.warn{background:#fef3c7;color:#713f12}
+.calerr{margin:4px 0 0;padding-left:18px;font-size:13px}
+.calpv{max-height:44vh;overflow:auto;border:1px solid var(--ln);border-radius:12px;padding:4px 10px;margin:8px 0}
+.calpd{padding:7px 0;border-bottom:1px solid var(--ln)}.calpd:last-child{border:0}
+.calpd>b{display:block;font-size:14px;text-transform:capitalize}.calpd i{display:block;font-size:12.5px;color:var(--mu)}
+.calit{display:block;font-size:14px;margin:2px 0 0 8px}.calit small{color:var(--mu);font-size:11.5px}
+.calof{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--ln);font-size:12.5px}
+.qri .qrt{white-space:nowrap}
+/* élève : programme de la poule */
+.pxpg{border:1px solid var(--ln);border-radius:14px;padding:8px 10px;margin:10px 0;background:var(--card)}
+.pxpgh{font-weight:900;font-size:16px;margin-bottom:4px}.pxpgh small{font-weight:600;color:var(--mu);font-size:12.5px}
+.pxpl2{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--ln);font-size:14px}
+.pxpl2:first-of-type{border-top:0}.pxtm{font-size:16px;font-variant-numeric:tabular-nums}.pxtr{font-size:12px;font-weight:800;background:var(--bg);border-radius:6px;padding:1px 6px}
+.pxvs{min-width:0;overflow-wrap:anywhere}.pxvs i{color:var(--mu);font-style:normal}.pxst{font-size:12.5px;font-weight:800;white-space:nowrap}
+.pxpl2.ok{opacity:.6}.pxpl2.ok .pxst{color:#15803d}
+.pxpl2.nx{background:#fef9c3;border-radius:10px;border-top-color:transparent}.pxpl2.nx .pxst{color:#a16207}
+html.dark .pxpl2.nx{background:#422006}html.dark .pxpl2.nx .pxst{color:#fde68a}
+.pxnx{margin-top:6px;font-size:14px;background:#eff6ff;color:#1e3a8a;border-radius:10px;padding:7px 10px}html.dark .pxnx{background:#172554;color:#dbeafe}
+.pxlate{font-size:13px;font-weight:800;color:#b45309;margin:2px 0 4px}
+.pxsec{font-weight:900;font-size:16px;margin:14px 0 4px}
+.pxh span:first-child{font-size:15px;font-weight:900}
+.fsp,.fsb{margin-top:8px}.fsb small{display:block;font-weight:600;font-size:12px;opacity:.8}
+/* plein écran */
+html.fson,html.fson body{overflow:hidden}
+#fsc{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#0b1220;color:#fff;user-select:none;-webkit-user-select:none}
+.fsbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b1220}
+.fsx{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:15px}
+.fsti{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}.fsti b{font-size:16px}.fsti small{opacity:.75;font-size:12.5px}
+.fsst{font-size:12px;font-weight:800;color:#fca5a5;white-space:nowrap}
+.fsg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px;min-height:0}
+.fsh{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 8px 10px;touch-action:none;cursor:pointer}
+.fsh.a{background:#1d4ed8}.fsh.b{background:#c2410c}
+.fsh:active{filter:brightness(1.12)}
+.fst{font-size:clamp(17px,4.6vmin,30px);font-weight:900;text-align:center;line-height:1.15;overflow-wrap:anywhere;max-width:100%}
+.fsn{font-size:clamp(90px,34vmin,260px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 4px 18px rgba(0,0,0,.25)}
+.fsn.bump{animation:fsb .25s ease-out}@keyframes fsb{40%{transform:scale(1.15)}}
+.fsk{display:flex;flex-direction:column;align-items:center;gap:6px}.fsk span{font-size:12.5px;opacity:.8}
+.fsm{background:rgba(0,0,0,.28);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:14px;font-size:20px;font-weight:900;padding:8px 22px}
+.fsdone{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.fstr{position:relative;height:60px;border-radius:99px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fstr span{font-weight:800;font-size:15px;opacity:.85;padding-left:40px}
+.fstr.go{background:#16a34a}
+.fsth{position:absolute;left:4px;top:4px;width:52px;height:52px;border-radius:50%;border:0;background:#16a34a;color:#fff;font-size:26px;font-weight:900;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.fstr.go .fsth{background:#fff;color:#16a34a}
+@media (prefers-reduced-motion:reduce){.fsn.bump{animation:none}}
+.m .tapt{text-align:center;font-size:11px;font-weight:700;color:#1d4ed8;line-height:1;margin:4px 0 -1px;pointer-events:none}
+@media (max-width:360px){.m[data-drop="1"] .tapt{margin-top:9px}}
+html.dark .m .tapt{color:#93c5fd}
+.m.flipm{position:relative;will-change:transform}
+.m.flipu{z-index:3}.m.flipd{z-index:2}
+.m.flipw{z-index:4;box-shadow:0 0 0 2px #f59e0b,0 6px 18px rgba(0,0,0,.18)!important;transition:box-shadow .9s}
 </style>
 </head>
 <body>
@@ -2861,7 +2922,26 @@ function undoToast(t, fn){ // message avec bouton « Annuler » pendant 6 s
   clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('show','act'), 6000);
 }
 const orderSnap = c => Object.fromEntries(c.matches.map(m=>[m.id, m.order]));
-function orderRestore(cid, snap){ Store.update(cid, c=>{ c.matches.forEach(m=>{ if (snap[m.id]!=null) m.order=snap[m.id]; }); }); toast('Déplacement annulé'); }
+let FLIP=null;
+function flipCap(hl){ const m=new Map(), y=window.scrollY; document.querySelectorAll('.m[data-mid]').forEach(e=>m.set(e.dataset.mid, e.getBoundingClientRect().top+y)); FLIP={m, t:Date.now(), hl:hl||[]}; }
+function flipRun(){
+  const F=FLIP; if (!F) return; FLIP=null;
+  if (Date.now()-F.t>2000 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const y=window.scrollY, mv=[];
+  document.querySelectorAll('.m[data-mid]').forEach(e=>{
+    const o=F.m.get(e.dataset.mid); if (o==null) return;
+    const dy=o-(e.getBoundingClientRect().top+y); if (Math.abs(dy)<2) return;
+    e.style.transition='none'; e.style.transform=`translateY(${dy}px)`;
+    e.classList.add('flipm', dy>0?'flipu':'flipd'); if (F.hl.includes(e.dataset.mid)) e.classList.add('flipw');
+    mv.push(e);
+  });
+  if (!mv.length) return;
+  void document.body.offsetHeight;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>mv.forEach(e=>{ e.style.transition='transform .7s cubic-bezier(.45,.05,.25,1)'; e.style.transform=''; })));
+  setTimeout(()=>mv.forEach(e=>{ e.style.transition=''; e.style.transform=''; e.classList.remove('flipm','flipu','flipd'); }),820);
+  setTimeout(()=>mv.forEach(e=>e.classList.remove('flipw')),1600);
+}
+function orderRestore(cid, snap){ flipCap(); Store.update(cid, c=>{ c.matches.forEach(m=>{ if (snap[m.id]!=null) m.order=snap[m.id]; }); }); toast('Déplacement annulé'); }
 let MH_IGN=0, MH_NEXT=null; // fenêtres et bouton retour du téléphone
 function mhPush(){ try { if (!(history.state&&history.state.m)) history.pushState({m:1},'',location.href); } catch(_){} }
 function mhPop(){ try { if (history.state&&history.state.m){ MH_IGN++; history.back(); } } catch(_){} }
@@ -3539,6 +3619,7 @@ function render(force){
   else if (r.v==='d' && /^\d{4}-\d\d-\d\d$/.test(r.id||'')) h=viewHome(r.id);
   else h=viewHome();
   $('#app').innerHTML=h;
+  if (FLIP) flipRun();
   if (r.v==='insc') A.iPasteLbl();
   if (r.v==='qr') drawQR();
   if (r.v==='new' || r.v==='edit') A.formToggle();
@@ -3673,7 +3754,8 @@ function viewHome(sel){
     h+=`<button class="btn s full" style="margin:14px 0 4px" onclick="A.togglePast()">${showPast?'Masquer':'Afficher'} les ${past.length} journées passées</button>`;
     if (showPast) h+=`<div class="ens"><h4>DÉJÀ PASSÉES</h4>${past.slice().reverse().map(ensuiteRow).join('')}</div>`;
   }
-  h+=`<div class="hint" style="text-align:center;margin-top:14px">Calendrier UGSEL Lozère 2026-2027 · corrigé le 19/09/2026</div>`;
+  h+=`<div class="hint" style="text-align:center;margin-top:14px">${calFoot()}</div>`;
+  if (Store.teacher) h+=`<button class="btn s full calb" onclick="A.calOpen()">📅 Calendriers des saisons · importer 2027-2028…</button>`;
   if (Store.teacher && Store.mode==='demo' && Object.keys(Store.comps).length) h+=`<button class="btn dg full" style="margin-top:14px" onclick="A.pin('Effacer toutes les rencontres ?','Toutes les rencontres enregistrées sur cet appareil seront supprimées. Le calendrier reste.',()=>A.wipe(),'🗑 Tout effacer')">🗑 Effacer toutes les rencontres (démo)</button>`;
   return h;
 }
@@ -4864,7 +4946,7 @@ function prRow(c, m){ if (m.status==='termine'){ const fx=m.fixBy?` · ✏️ co
 function prIco(c){ // petite icône QR (à côté de « +10 min »)
   const P=prPoules(c); if (!P.length || !Store.teacher) return '';
   const n=c.matches.filter(m=>prOf(c,m)).length;
-  return `<button class="qri" onclick="A.prPick('${c.id}')" title="Saisie des résultats par un élève (QR code)" aria-label="Saisie des résultats par un élève (QR code)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2.5"/><rect x="8.5" y="2" width="7" height="4" rx="1.2" fill="currentColor"/><path d="m7.5 11 1.6 1.6 2.6-2.8M7.5 17l1.6 1.6 2.6-2.8M14 11.4h3M14 17.4h3"/></svg><span class="qrt">Saisie<br>résultats</span>${n?`<b>${n}</b>`:''}</button>`; }
+  return `<button class="qri" onclick="A.prPick('${c.id}')" title="Saisie du score par les élèves (QR code)" aria-label="Saisie du score par les élèves (QR code)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2.5"/><rect x="8.5" y="2" width="7" height="4" rx="1.2" fill="currentColor"/><path d="m7.5 11 1.6 1.6 2.6-2.8M7.5 17l1.6 1.6 2.6-2.8M14 11.4h3M14 17.4h3"/></svg><span class="qrt">Saisie score<br>par les élèves</span>${n?`<b>${n}</b>`:''}</button>`; }
 function prBar(c, cp){ // enseignant : écoute + icône seule si pas de ligne « À suivre »
   const P=prPoules(c); if (!P.length) return '';
   prEnsure(c);
@@ -4883,24 +4965,32 @@ function pxDraw(){
   const cp=compute(c), ms=c.matches.filter(m=>m.phase==='poule' && m.poule===P && m.status!=='annule').sort((a,b)=>(cp.slotOf[a.id]??99)-(cp.slotOf[b.id]??99) || a.order-b.order);
   const nm=x=>esc(cp.an.tById[x]?cp.an.tById[x].name:'?'), J=(c.settings||{}).jeu, unit=J&&J.p&&J.p.m==='points'&&+J.p.s>1?'sets gagnés':'points';
   const done=ms.filter(m=>m.status==='termine').length;
-  let h=`<div class="stx"><div class="bgh"><span class="bgm">📝 ${esc(c.titre||SPORTS[c.sport].l)}</span></div>
+  let h=`<div class="stx"><div class="bgh"><span class="bgm">📝 Saisie du score · ${esc(c.titre||SPORTS[c.sport].l)}</span></div>
     <div class="bgt">${esc(pLabel(c,P))}</div>
     <div class="pxpl">${prPlayers(c,P).map(n=>`<span>${esc(n)}</span>`).join('')}</div>
     ${PXS.err?`<div class="warn">${esc(PXS.err)}</div>`:''}
     ${PXS.dead?'':`<div class="pxname"><label for="px_nm">✍️ Ton prénom</label><input id="px_nm" class="in ${PXS.name?'':'need'}" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="Obligatoire pour envoyer" value="${esc(PXS.name)}" onchange="A.pxName(this.value)"></div>
     ${ms.length && done===ms.length?`<div class="pxall">✅ Tous les résultats de la poule sont envoyés et validés. Merci, c'est tout bon !</div>`:`<div class="hint" style="margin:0">Après chaque match, tapez le score (${unit}) puis « Envoyer ». ${prAuto(c)?'Le score compte tout de suite (l’enseignant peut le corriger).':'L’enseignant le valide.'} Plusieurs téléphones possibles : <b>si un match est déjà ✔ validé, rien à envoyer</b>. <b>${done}/${ms.length}</b> validés.</div>`}`}`;
+  if (!PXS.dead && ms.length){ const st=c.settings||{}, nx=ms.find(m=>m.status!=='termine' && !PXS.mine[m.id]);
+    const PG=`<div class="pxpg"><div class="pxpgh">📋 Programme de la poule <small>${ms.length} match${ms.length>1?'s':''}${+st.dur?` · ${+st.dur} min${+st.pause?' + '+(+st.pause)+' min de pause':''}`:''}</small></div>
+      ${+c.late&&isToday(c)?`<div class="pxlate">⏰ Retard : les horaires ci-dessous sont décalés de +${+c.late} min</div>`:''}
+      ${ms.map(m=>{ const r=cp.an.res[m.id], k=cp.slotOf[m.id], t=k!=null&&cp.times[k], p=PXS.mine[m.id], e=m.status==='termine', go=nx===m;
+        return `<div class="pxpl2${e?' ok':''}${go?' nx':''}"><b class="pxtm">${t?fmt(t.start):'—'}</b><span class="pxtr">${k!=null?'T'+cp.terr[m.id]:''}</span><span class="pxvs">${nm(r.a.id)} <i>–</i> ${nm(r.b.id)}</span><span class="pxst">${e?(m.forfait?'forfait':m.sa+'–'+m.sb):p?'⏳':m.status==='encours'?'● en cours':go?'👉 à jouer':''}</span></div>`; }).join('')}
+      ${nx?`<div class="pxnx">${nx.status==='encours'?'▶ En cours':'👉 Prochain match'} : <b>${(()=>{ const k=cp.slotOf[nx.id]; return k!=null?fmt(cp.times[k].start)+' · Terrain '+cp.terr[nx.id]:''; })()}</b> · ${nm(cp.an.res[nx.id].a.id)} – ${nm(cp.an.res[nx.id].b.id)}. ${nx.status==='encours'?'':' Soyez prêts à l’heure !'}</div>`:''}</div>`;
+    h=h.includes('<div class="pxname">') ? h.replace('<div class="pxname">', PG+'<div class="pxname">') : h+PG; h+=`<div class="pxsec">✍️ Saisie des scores</div>`; }
   if (!PXS.dead) h+=ms.map(m=>{ const r=cp.an.res[m.id], k=cp.slotOf[m.id], t=k!=null&&cp.times[k], p=PXS.mine[m.id], d=PXS.draft[m.id]||{a:p?+p.a:0, b:p?+p.b:0};
     const head=`<div class="pxh"><span>${t?fmt(t.start):''}${k!=null?' · Terrain '+cp.terr[m.id]:''}</span>${m.status==='termine'?`<span class="pxok">✔ Validé${m.by?' · '+esc(m.by):''}</span>`:p?`<span class="pxw">⏳ Envoyé${p.n?' par '+esc(String(p.n).slice(0,20)):''}${prAuto(c)?'':' · en attente'}</span>`:m.status==='encours'?'<span class="pxw">● En cours</span>':''}</div>`;
     if (m.status==='termine') return `<div class="pxm ok">${head}<div class="pxr"><b>${nm(r.a.id)}</b><span class="pxs">${m.forfait?'Forfait':`${m.sa}–${m.sb}`}</span><b>${nm(r.b.id)}</b></div></div>`;
     const st=(s,v)=>`<div class="pxk"><button onclick="A.pxBump('${m.id}','${s}',-1)" aria-label="Moins">−</button><input type="number" inputmode="numeric" min="0" value="${v}" aria-label="Score" onchange="A.pxSet('${m.id}','${s}',this.value)" onfocus="this.select()"><button onclick="A.pxBump('${m.id}','${s}',1)" aria-label="Plus">+</button></div>`;
     return `<div class="pxm ${p?'sent':''}">${head}<div class="pxr"><b>${nm(r.a.id)}</b><span></span><b>${nm(r.b.id)}</b></div>
       <div class="pxr">${st('a',d.a)}<span>–</span>${st('b',d.b)}</div>
-      <button class="btn ${p&&!PXS.draft[m.id]?'s':'ok'} full" onclick="A.pxSend('${m.id}')">${p&&!PXS.draft[m.id]?'✏️ Renvoyer ce score':'📤 Envoyer'}</button></div>`; }).join('');
+      <button class="btn ${p&&!PXS.draft[m.id]?'s':'ok'} full" onclick="A.pxSend('${m.id}')">${p&&!PXS.draft[m.id]?'✏️ Renvoyer ce score':'📤 Envoyer'}</button>
+      <button class="btn s full fsp" onclick="A.fsPx('${m.id}')">⛶ Compter les points en plein écran</button></div>`; }).join('');
   openModal(h+`</div>`, true); }
 const prOps = {
   prPick(cid){ const c=Store.comps[cid]; if (!c) return; const P=prPoules(c), cp=compute(c);
-    openModal(`<div class="stx"><div class="bgh"><button onclick="closeModal()">‹ Retour</button><span class="bgm">📲 Saisie par QR code</span></div>
-      <div class="hint" style="margin:0 0 10px">Saisie des résultats <b>via le téléphone d'un élève ou d'un accompagnateur</b>. Choisissez la poule : un QR code s'affiche, il le flashe et tape les scores. Les scores comptent tout de suite ; vous pouvez les corriger ensuite.</div>
+    openModal(`<div class="stx"><div class="bgh"><button onclick="closeModal()">‹ Retour</button><span class="bgm">📲 Saisie du score par les élèves</span></div>
+      <div class="hint" style="margin:0 0 10px">Les <b>élèves</b> (ou un accompagnateur) saisissent eux-mêmes les scores de leur poule <b>avec leur téléphone</b>. Choisissez la poule : un QR code s'affiche, ils le flashent, voient le programme de la poule et tapent les scores.<br>✏️ <b>Vous pouvez toujours saisir un score vous-même</b> : touchez le match dans la liste. Les scores comptent tout de suite ; vous pouvez les corriger ensuite.</div>
       ${P.map(p=>{ const ms=c.matches.filter(m=>m.phase==='poule' && m.poule===p && m.status!=='annule'), d=ms.filter(m=>m.status==='termine').length, k=ms.filter(m=>prOf(c,m)).length;
         return `<button class="prpk" onclick="A.prQR('${cid}','${p}')"><span class="prpt"><b>${esc(pLabel(c,p))}</b><small>${d}/${ms.length} joués${k?` · <i>${k} à vérifier</i>`:''}</small><span class="prgo">QR ›</span></span><span class="pxpl">${prPlayers(c,p).map(n=>`<span>${esc(n)}</span>`).join('')}</span></button>`; }).join('')}
     </div>`, true); },
@@ -4909,11 +4999,11 @@ const prOps = {
     if (PRXS[cid]) PRXS[cid].keys[P]=tok;
     const url=location.origin+location.pathname+'?eleve#/px/'+cid+'/'+P+'/'+tok; let q=''; try { q=qrSvg(url, 230); } catch(e){ q='<div class="meta">QR code indisponible : utilisez le lien.</div>'; }
     const pl=prPlayers(c,P), nm=c.matches.filter(m=>m.phase==='poule' && m.poule===P && m.status!=='annule').length;
-    openModal(`<div class="stx"><div class="bgh"><button onclick="A.prPick('${cid}')">‹ Poules</button><span class="bgm">📲 Saisie par QR code</span></div>
+    openModal(`<div class="stx"><div class="bgh"><button onclick="A.prPick('${cid}')">‹ Poules</button><span class="bgm">📲 Saisie du score par les élèves</span></div>
       <div class="bgt">${esc(pLabel(c,P))}</div><div class="bgm">${esc(compTitle(c))} · ${nm} matchs</div>
       <div class="pxpl">${pl.map(n=>`<span>${esc(n)}</span>`).join('')}</div>
       <div class="qr" style="margin:10px auto">${q}</div>
-      <div class="hint">Un élève ou un accompagnateur flashe ce code : il voit <b>uniquement les matchs de cette poule</b> et tape les scores (sans compte). ${prAuto(c)?'Chaque score envoyé <b>compte tout de suite</b> (marqué 📲) et une alerte vous demande de vérifier. En cas d’erreur : Classement › « Corriger un résultat ».':'Chaque score arrive ici dans « Direct / Programme » : vous le validez d’un geste.'}</div>
+      <div class="hint">Les élèves (ou un accompagnateur) flashent ce code : ils voient <b>le programme de cette poule</b> (horaires, terrains) et tapent les scores (sans compte). ${prAuto(c)?'Chaque score envoyé <b>compte tout de suite</b> (marqué 📲) et une alerte vous demande de vérifier. En cas d’erreur : Classement › « Corriger un résultat ».':'Chaque score arrive ici dans « Direct / Programme » : vous le validez d’un geste.'}</div>
       ${location.protocol==='file:'||Store.mode==='demo'?'<div class="warn">⚠️ Démo : le code ne fonctionne que sur cet appareil. Il marchera sur le téléphone des élèves une fois l’appli en ligne (Firebase).</div>':''}
       <button class="btn ok full prback" onclick="A.prPick('${cid}')">‹ Retour aux poules</button>
       <div class="btns"><button class="btn s" onclick="A.copy('${esc(url)}')">Copier le lien</button><button class="btn s" onclick="window.print()">🖨 Imprimer</button><button class="btn dg" onclick="A.arm(this,'prRevoke','${cid}','${P}')">⛔ Retirer l'accès</button></div></div>`, true); },
@@ -5145,6 +5235,202 @@ const whoOps = {
         :'<div class="empty">Aucun résultat saisi ce jour-là.</div>'}
       ${G.some(([k])=>k==='Non signé')?'<div class="hint">« Non signé » : résultats saisis avant cette mise à jour, ou depuis un téléphone sans nom.</div>':''}</div>`, true); }
 };
+
+/* ======================= CALENDRIERS DES SAISONS (import Excel) =======================
+   Le calendrier 2026-2027 est intégré. Les saisons suivantes (2027-2028…) sont importées depuis un fichier Excel
+   (modèle téléchargeable) et partagées comme un document {kind:'cal'} : tous les téléphones les reçoivent.
+   Une saison importée remplace, sur sa période (1er août → 31 juillet), le calendrier intégré.
+   ================================================================================ */
+const CAL0 = CAL.slice(); // calendrier intégré (après découpage une catégorie = une activité)
+const CAL_TPL = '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'; // modèle Excel vierge (.xlsx, base64)
+let CAL_SIG = null, CALX = null;
+const calSeasonOf = d => { const y=+d.slice(0,4), m=+d.slice(5,7); return m>=8 ? `${y}-${y+1}` : `${y-1}-${y}`; };
+const calRange = s => { const y=+s.slice(0,4); return [`${y}-08-01`, `${y+1}-07-31`]; };
+const calDocs = () => Object.values((typeof Store!=='undefined'&&Store.comps)||{}).filter(c=>c.kind==='cal' && /^\d{4}-\d{4}$/.test(c.season||'') && Array.isArray(c.days));
+const calSplit = it => { const cs=(it.cats||[]).filter(c=>c!=='TC'); if (cs.length<=1) return [it];
+  return cs.map(c=>({...it, cats:[c], n: catNiv(c)==='Lycée' ? 'L' : catNiv(c)==='Collège' ? 'C' : it.n})); };
+function calApply(){ // recompose CAL / CAL_BY (mêmes objets : le reste du logiciel n'y voit que du feu)
+  const S=calDocs(), sig=S.map(c=>c.id+':'+c.updated).sort().join('|'); if (sig===CAL_SIG) return false; CAL_SIG=sig;
+  const R=S.map(c=>calRange(c.season));
+  const keep=CAL0.filter(j=>!R.some(([a,b])=>j.d>=a && j.d<=b));
+  const add=S.flatMap(c=>c.days.map(j=>({...j, items:j.items ? j.items.flatMap(calSplit) : j.items, imp:c.season})));
+  CAL.length=0; CAL.push(...keep, ...add); CAL.sort((a,b)=>a.d.localeCompare(b.d));
+  for (const k in CAL_BY) delete CAL_BY[k]; CAL.forEach(j=>{ CAL_BY[j.d]=j; }); return true; }
+Store.onChange(calApply); calApply();
+function calFoot(){ const s=calSeasonOf(nextDay()||todayISO()), c=calDocs().find(x=>x.season===s);
+  if (c) return `Calendrier UGSEL Lozère ${s} · importé le ${new Date(c.at||c.updated).toLocaleDateString('fr-FR')}${c.by?' par '+esc(c.by):''}`;
+  return s==='2026-2027' ? 'Calendrier UGSEL Lozère 2026-2027 · corrigé le 19/09/2026' : `Calendrier ${s} pas encore importé`; }
+
+/* --- lecture du fichier --- */
+const CAL_COLS = {date:/^(date|jour)/, niv:/^(niveau|niv|public|c ?l)/, type:/^type/, sp:/^(sport|activite|discipline)/, l:/^(intitule|nom|libelle|titre|epreuve|rencontre)/, cats:/^(categorie|cat)/, lieu:/^(lieu|ville|site)/, note:/^(remarque|note|commentaire|info|precision)/};
+const CAL_SP = {foot:'football', basket:'basketball', volley:'volleyball', hand:'handball', 'tennis de table':'tennisdetable', ping:'tennisdetable', tt:'tennisdetable', badminton:'badminton', bad:'badminton',
+  athle:'athletisme', natation:'natation', cross:'cross', raid:'raid', multisport:'multisport', 'sports partages':'multisport', orientation:'co', co:'co', vtt:'vtt', triathlon:'triathlon', futsal:'futsal'};
+function calSport(v){ const n=impNorm(v); if (!n) return null;
+  for (const k in SPORTS) if (n===k || n===impNorm(SPORTS[k].l)) return k;
+  for (const k of Object.keys(CAL_SP).sort((a,b)=>b.length-a.length)) if (n===k || n.startsWith(k+' ') || (k.length>=4 && n.startsWith(k))) return CAL_SP[k];
+  return undefined; }
+function calType(v, sp){ const n=impNorm(v);
+  if (!n) return sp ? 'champ' : 'info';
+  if (/^(sans|vacance|ferie|off|pas d|aucune|ferme|stage)/.test(n)) return 'off';
+  if (/^info.*jour|^note.*jour|^remarque.*jour/.test(n)) return 'jnote';
+  if (/^champ/.test(n)) return 'champ'; if (/^(journee )?dep|^departement/.test(n)) return 'dep'; if (/^terr|^regio/.test(n)) return 'terr';
+  if (/^reu/.test(n)) return 'reu'; if (/^as/.test(n)) return 'as'; if (/^info/.test(n)) return 'info';
+  return undefined; }
+function calCats(v){ const bad=[], out=[]; String(v||'').split(/[,;/+]|\s+et\s+|\s{2,}|\s(?=[A-Z]{2,3}\b)/).map(x=>x.trim()).filter(Boolean).forEach(x=>{
+    const n=impNorm(x), c=CATS.find(c=>impNorm(c[0])===n || impNorm(c[1])===n) || (/^tou/.test(n) ? CATS.find(c=>c[0]==='TC') : null);
+    if (c){ if (!out.includes(c[0])) out.push(c[0]); } else bad.push(x); }); return {out, bad}; }
+function calDate(v, prev){ const s=String(v??'').trim(); if (!s) return prev||null;
+  if (/^\d{4,5}(\.\d+)?$/.test(s)){ const d=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5); return d.toISOString().slice(0,10); } // date Excel
+  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=/(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2,4})/.exec(s); if (m){ const y=m[3].length===2?'20'+m[3]:m[3]; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  const MO=['janv','fevr','mars','avr','mai','juin','juil','aout','sept','oct','nov','dec']; const n=impNorm(s);
+  m=/(\d{1,2}) ([a-z]+)\.? (\d{4})/.exec(n); if (m){ const k=MO.findIndex(x=>m[2].startsWith(x.slice(0,3)) && (x!=='mars'||m[2].startsWith('mar')) ); if (k>=0) return `${m[3]}-${String(k+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  return undefined; }
+function calParse(sheets){ // → {season, days, err:[], warn:[], nAct}
+  const sh=sheets.find(s=>/calend/i.test(s.nom)) || sheets.find(s=>!/aide|exemple|mode d/i.test(s.nom)) || sheets[0];
+  const rows=sh.rows, err=[], warn=[];
+  const hi=rows.findIndex(r=>(r||[]).some(x=>/^date/.test(impNorm(x))) && (r||[]).some(x=>/^(intitule|sport|type|nom|activite)/.test(impNorm(x))));
+  if (hi<0) return {err:['Ligne de titres introuvable : la 1re ligne doit contenir « Date », « Type », « Sport », « Intitulé »… (utilisez le modèle).']};
+  const col={}; rows[hi].forEach((h,i)=>{ const n=impNorm(h); for (const k in CAL_COLS) if (col[k]==null && CAL_COLS[k].test(n)) { col[k]=i; break; } });
+  if (col.date==null) return {err:['Colonne « Date » introuvable.']};
+  const by={}; let prev=null;
+  for (let r=hi+1; r<rows.length; r++){ const row=rows[r]||[], g=k=>col[k]==null?'':String(row[col[k]]??'').trim(), L=`Ligne ${r+1}`;
+    if (!row.some(x=>String(x??'').trim())) continue;
+    const d=calDate(g('date'), prev); if (d===undefined){ err.push(`${L} : date « ${g('date')} » non reconnue (format jj/mm/aaaa)`); continue; }
+    if (!d){ err.push(`${L} : pas de date`); continue; } prev=d;
+    const j=by[d] || (by[d]={d, items:[]});
+    const spv=g('sp'), sp=calSport(spv); if (sp===undefined) warn.push(`${L} : sport « ${spv} » inconnu → affiché sans sport (pas de tableau de résultats)`);
+    const t=calType(g('type'), sp); if (t===undefined){ warn.push(`${L} : type « ${g('type')} » inconnu → « Championnat »`); }
+    const l=g('l'), note=g('note'), lieu=g('lieu');
+    if (t==='off'){ j.off=l||g('type')||'Pas d’activité'; if (note) j.note=note; continue; }
+    if (t==='jnote'){ j.note=[j.note, l||note].filter(Boolean).join(' · '); continue; }
+    if (!l && !sp){ if (note){ j.note=[j.note, note].filter(Boolean).join(' · '); continue; } warn.push(`${L} : ni intitulé ni sport → ligne ignorée`); continue; }
+    const cc=calCats(g('cats')); if (cc.bad.length) warn.push(`${L} : catégorie(s) « ${cc.bad.join(', ')} » inconnue(s) → ignorée(s)`);
+    const nv=impNorm(g('niv')); let n = /^(cl|lc|tous|toutes|les deux|college.*lycee|c ?\+ ?l|c ?et ?l)$/.test(nv) ? 'CL' : /^(c|col|college|colleges)$/.test(nv) ? 'C' : /^(l|lyc|lycee|lycees)$/.test(nv) ? 'L' : '';
+    if (!n){ const ns=[...new Set(cc.out.filter(c=>c!=='TC').map(nivOf))]; n = ns.length===1 ? ns[0] : 'CL'; if (nv) warn.push(`${L} : niveau « ${g('niv')} » non reconnu → ${n}`); }
+    j.items.push({n, t:t||'champ', sp:sp||null, l:l||SPORTS[sp].l, cats:cc.out, lieu, note}); }
+  const days=Object.values(by).sort((a,b)=>a.d.localeCompare(b.d));
+  if (!days.length) return {err:err.length?err:['Aucune ligne de calendrier trouvée sous les titres.']};
+  const cnt={}; days.forEach(j=>{ const s=calSeasonOf(j.d); cnt[s]=(cnt[s]||0)+1; });
+  const season=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0], [a,b]=calRange(season);
+  days.filter(j=>j.d<a||j.d>b).forEach(j=>err.push(`${shortDate(j.d)} ${j.d.slice(0,4)} : hors de la saison ${season} (1er août → 31 juillet)`));
+  days.forEach(j=>{ if (!j.items.length) delete j.items; else if (j.off){ warn.push(`${shortDate(j.d)} : marqué « ${j.off} » mais avec des activités → les activités sont gardées`); delete j.off; } });
+  return {season, days:days.filter(j=>j.d>=a&&j.d<=b), err, warn, nAct:days.reduce((s,j)=>s+(j.items||[]).length,0)}; }
+
+/* --- export CSV (ouvrable dans Excel) --- */
+function calRowsOf(season){ const [a,b]=calRange(season), TN={champ:'Championnat',dep:'Journée départementale',terr:'Territoire',reu:'Réunion',info:'Info',as:'AS interne'};
+  const out=[['Date','Niveau','Type','Sport','Intitulé','Catégories','Lieu','Remarque']], fd=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
+  CAL.filter(j=>j.d>=a&&j.d<=b).forEach(j=>{
+    if (j.off) out.push([fd(j.d),'','Sans activité','',j.off,'','','']);
+    if (j.note) out.push([fd(j.d),'','Info du jour','',j.note,'','','']);
+    (j.items||[]).forEach(it=>out.push([fd(j.d), it.n, TN[it.t]||'Info', it.sp?SPORTS[it.sp].l:'', it.l, (it.cats||[]).join(', '), it.lieu||'', it.note||''])); });
+  return out; }
+function calDl(name, blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+
+/* --- écrans --- */
+function calSeasonsList(){ const S=new Set(['2026-2027', ...calDocs().map(c=>c.season), calSeasonOf(todayISO())]); return [...S].sort(); }
+const calOps = {
+  calOpen(){ if (!Store.teacher) return; CALX=null; const docs=calDocs();
+    const row=s=>{ const c=docs.find(x=>x.season===s), [a,b]=calRange(s), nj=CAL.filter(j=>j.d>=a&&j.d<=b).length, cur=calSeasonOf(todayISO())===s;
+      const st = c ? `importé le ${new Date(c.at||c.updated).toLocaleDateString('fr-FR')}${c.by?' par '+esc(c.by):''}${c.file?' · '+esc(c.file):''}` : s==='2026-2027' ? 'intégré au logiciel' : 'pas encore importé';
+      return `<div class="calsn${cur?' cur':''}"><div><b>${s}</b>${cur?' <span class="chip">en cours</span>':''}<small>${st}${nj?' · '+nj+' journées':''}</small></div>
+        <div class="calsb">${nj?`<button class="btn s" onclick="A.calExport('${s}')" title="Télécharger pour Excel">⬇ Excel</button>`:''}${c?`<button class="btn s dg" onclick="A.calDelAsk('${s}')" aria-label="Retirer la saison ${s}">🗑</button>`:''}</div></div>`; };
+    openModal(`<div class="bgh"><button onclick="closeModal()">‹ Retour</button></div><div class="bgt">📅 Calendriers des saisons</div>
+      ${calSeasonsList().map(row).join('')}
+      <h4 class="calh">Nouvelle saison (2027-2028, 2028-2029…)</h4>
+      <ol class="calst"><li>Téléchargez le <b>modèle Excel</b> (ou le calendrier d'une saison avec ⬇ Excel, pour partir de celui-ci).</li>
+        <li>Remplissez <b>une ligne par activité</b> : date, niveau, type, sport, intitulé, catégories, lieu. Vacances et jours fériés : type « Sans activité ».</li>
+        <li>Importez le fichier ici : un aperçu s'affiche avant d'enregistrer.</li></ol>
+      <button class="btn s full" onclick="A.calTpl()">📄 Télécharger le modèle Excel vierge</button>
+      <label class="btn ok full" style="display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:8px">📥 Importer un calendrier (.xlsx, .csv)<input type="file" accept=".xlsx,.csv,.txt,.tsv,.xls,.ods" style="display:none" onchange="A.calFile(this.files[0])"></label>
+      <div class="hint">Le calendrier importé est partagé : tous les téléphones (enseignants et élèves) le reçoivent. Il remplace celui de la même saison.</div>`, true); },
+  calTpl(){ const b=Uint8Array.from(atob(CAL_TPL), c=>c.charCodeAt(0)); calDl('Modele-Calendrier-UGSEL.xlsx', new Blob([b], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); toast('Modèle téléchargé'); },
+  calExport(s){ const t=calRowsOf(s).map(r=>r.map(x=>/[;"\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(';')).join('\r\n');
+    calDl(`Calendrier-UGSEL-${s}.csv`, new Blob(['\ufeff'+t], {type:'text/csv;charset=utf-8'})); toast('Calendrier '+s+' téléchargé'); },
+  async calFile(f){ if (!f) return; let sheets;
+    try { const buf=await f.arrayBuffer(), u8=new Uint8Array(buf);
+      if (u8[0]===0x50 && u8[1]===0x4b){ if (/\.ods$/i.test(f.name)) return toast('Fichier .ods : enregistrez-le en .xlsx ou .csv'); sheets=await impXlsx(buf); }
+      else if (u8[0]===0xd0 && u8[1]===0xcf) return toast('Ancien format .xls : dans Excel, « Enregistrer sous » .xlsx');
+      else { let t; try { t=new TextDecoder('utf-8',{fatal:true}).decode(buf); } catch(_){ t=new TextDecoder('windows-1252').decode(buf); } sheets=[{nom:f.name, rows:impCsv(t)}]; }
+    } catch(e){ return toast('Fichier illisible : enregistrez-le en .xlsx ou .csv'); }
+    if (!sheets || !sheets.length) return toast('Aucune ligne trouvée dans ce fichier');
+    CALX={...calParse(sheets), file:f.name}; A.calPreview(); },
+  calPreview(){ const X=CALX; if (!X) return;
+    const li=a=>`<ul class="calerr">${a.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}${a.length>12?`<li>… et ${a.length-12} autre(s)</li>`:''}</ul>`;
+    if (!X.days){ return openModal(`<div class="bgh"><button onclick="A.calOpen()">‹ Retour</button></div><div class="bgt">⚠️ Fichier non reconnu</div>${li(X.err)}
+      <div class="hint">Partez du <b>modèle Excel</b> : les titres de colonnes doivent rester sur la 1re ligne.</div><button class="btn s full" onclick="A.calTpl()">📄 Télécharger le modèle</button>`, true); }
+    const old=calDocs().find(c=>c.season===X.season), [a,b]=calRange(X.season), had=CAL.filter(j=>j.d>=a&&j.d<=b).length;
+    const TN={champ:'Champ.',dep:'Départ.',terr:'Territoire',reu:'Réunion',info:'Info',as:'AS'};
+    const pv=X.days.map(j=>`<div class="calpd"><b>${esc(shortDate(j.d))}</b>${j.off?`<span class="calof">${esc(j.off)}</span>`:''}${j.note?`<i>${esc(j.note)}</i>`:''}
+      ${(j.items||[]).map(it=>`<span class="calit">${it.sp?SPORTS[it.sp].i+' ':''}${esc(it.l)}${it.cats.length?' · '+esc(it.cats.join(', ')):''}${it.lieu?' · '+esc(it.lieu):''} <small>${it.n} · ${TN[it.t]||it.t}</small></span>`).join('')}</div>`).join('');
+    openModal(`<div class="bgh"><button onclick="A.calOpen()">‹ Retour</button></div><div class="bgt">📅 Saison ${X.season}</div>
+      <div class="calsum"><b>${X.days.length}</b> journées · <b>${X.nAct}</b> activités <small>(${esc(X.file)})</small></div>
+      ${X.err.length?`<div class="calbx bad"><b>⛔ ${X.err.length} ligne(s) refusée(s)</b>${li(X.err)}</div>`:''}
+      ${X.warn.length?`<div class="calbx warn"><b>⚠️ À vérifier (${X.warn.length})</b>${li(X.warn)}</div>`:''}
+      ${had?`<div class="calbx warn"><b>Remplace le calendrier ${X.season} actuel</b> (${had} journées${old?'':', calendrier intégré'}). Les rencontres déjà créées sont gardées.</div>`:''}
+      <div class="calpv">${pv}</div>
+      <div class="btns"><button class="btn s" onclick="A.calOpen()">Annuler</button><button class="btn ok" onclick="A.calSave()">✅ Enregistrer la saison ${X.season}</button></div>`, true); },
+  async calSave(){ const X=CALX; if (!X || !X.days) return;
+    await Store.put({id:'cal_'+X.season, kind:'cal', season:X.season, date:'9999-12-31', days:X.days, at:Date.now(), by:whoName()||null, file:X.file});
+    CALX=null; closeModal(); calApply(); render(true); toast(`✅ Calendrier ${X.season} enregistré`); },
+  calDelAsk(s){ A.pin(`Retirer le calendrier ${s} ?`, s==='2026-2027' ? 'Le calendrier intégré 2026-2027 sera de nouveau utilisé.' : 'Les journées de cette saison disparaîtront du calendrier (les rencontres déjà créées sont gardées).', async ()=>{
+      await Store.remove('cal_'+s); CAL_SIG=null; calApply(); closeModal(); render(true); toast('Calendrier '+s+' retiré'); }, '🗑 Retirer'); }
+};
+
+/* ======================= SAISIE DU SCORE EN PLEIN ÉCRAN =======================
+   Deux grandes moitiés colorées : toucher = +1, glisser vers le bas (ou bouton −) = −1, vibration.
+   « Glisser pour terminer » valide le match. Pour l'enseignant (fenêtre du match) et pour l'élève (QR de poule).
+   ================================================================================ */
+let FS=null;
+function fsDraw(){ if (!FS) return; const el=document.getElementById('fsc'); if (!el) return; const [a,b]=FS.get();
+  ['a','b'].forEach((s,i)=>{ const n=el.querySelector('.fsh.'+s+' .fsn'); const v=String([a,b][i]); if (n.textContent!==v){ n.textContent=v; n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); } });
+  const st=el.querySelector('.fsst'); if (st && FS.status) st.textContent=FS.status(); }
+function fsClose(){ if (FS && FS.tm) clearInterval(FS.tm); const el=document.getElementById('fsc'); if (el) el.remove(); document.documentElement.classList.remove('fson'); FS=null; }
+function fsOpen(o){ fsClose(); FS=o; const el=document.createElement('div'); el.id='fsc'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Saisie du score en plein écran');
+  const half=s=>`<div class="fsh ${s}" data-s="${s}"><div class="fst">${esc(s==='a'?o.na:o.nb)}</div><div class="fsn">0</div>
+    <div class="fsk"><button class="fsm" data-s="${s}" aria-label="Un point de moins pour ${esc(s==='a'?o.na:o.nb)}">−1</button><span>touchez = +1</span></div></div>`;
+  el.innerHTML=`<div class="fsbar"><button class="fsx" aria-label="Quitter le plein écran">‹ Quitter</button><div class="fsti"><b>${esc(o.title||'')}</b><small>${esc(o.sub||'')}</small></div><span class="fsst"></span></div>
+    <div class="fsg">${half('a')}${half('b')}</div>
+    <div class="fsdone"><div class="fstr"><span>${esc(o.doneLbl||'Glisser pour terminer le match')}</span><button class="fsth" aria-label="${esc(o.doneLbl||'Terminer le match')}">➜</button></div></div>`;
+  document.body.appendChild(el); document.documentElement.classList.add('fson');
+  el.querySelector('.fsx').onclick=()=>{ const k=FS&&FS.onQuit; fsClose(); if (k) k(); };
+  // moitiés : toucher = +1, glisser vers le bas = −1
+  el.querySelectorAll('.fsh').forEach(h=>{ let y0=null, x0=null;
+    h.addEventListener('pointerdown', e=>{ if (e.target.closest('.fsm')) return; y0=e.clientY; x0=e.clientX; });
+    h.addEventListener('pointerup', e=>{ if (y0===null || e.target.closest('.fsm')) return; const dy=e.clientY-y0, dx=Math.abs(e.clientX-x0); y0=null;
+      if (dy>45 && dy>dx) fsInc(h.dataset.s,-1); else if (Math.abs(dy)<20 && dx<20) fsInc(h.dataset.s,1); });
+    h.addEventListener('pointercancel', ()=>{ y0=null; }); });
+  el.querySelectorAll('.fsm').forEach(b=>b.onclick=e=>{ e.stopPropagation(); fsInc(b.dataset.s,-1); });
+  // curseur « glisser pour terminer »
+  const tr=el.querySelector('.fstr'), th=el.querySelector('.fsth'); let sx=null, max=0;
+  const end=ok=>{ th.style.transition='transform .2s'; th.style.transform=''; tr.classList.remove('go'); sx=null; if (ok) fsDone(); };
+  th.addEventListener('pointerdown', e=>{ sx=e.clientX; max=tr.clientWidth-th.offsetWidth-8; th.style.transition='none'; try{ th.setPointerCapture(e.pointerId); }catch(_){} });
+  th.addEventListener('pointermove', e=>{ if (sx===null) return; const x=Math.max(0,Math.min(max,e.clientX-sx)); th.style.transform=`translateX(${x}px)`; tr.classList.toggle('go', x>=max*0.9); });
+  th.addEventListener('pointerup', e=>{ if (sx===null) return; end(e.clientX-sx>=max*0.9); });
+  th.addEventListener('keydown', e=>{ if (e.key==='Enter') fsDone(); });
+  th.addEventListener('click', ()=>{ if (sx===null && !tr.classList.contains('go')) toast('Faites glisser la flèche jusqu’au bout pour terminer'); });
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); } catch(_){}
+  FS.tm=setInterval(()=>{ const st=el.querySelector('.fsst'); if (st && FS && FS.status) st.textContent=FS.status(); }, 400);
+  fsDraw(); }
+function fsInc(s, d){ if (!FS) return; const [a,b]=FS.get(); if (d<0 && !(s==='a'?a:b)) return; FS.inc(s,d);
+  if (navigator.vibrate) try{ navigator.vibrate(d>0?18:[20,50,20]); }catch(_){}
+  setTimeout(fsDraw, 0); }
+function fsDone(){ if (!FS) return; const f=FS.done; fsClose(); f(); }
+const fsOps = {
+  fsMatch(cid, mid){ const c=Store.comps[cid]; if (!c || !$('#sa')) return; const cp=compute(c), m=cp.an.by[mid], r=cp.an.res[mid], k=cp.slotOf[mid];
+    const nm=t=>t.id?cp.an.tById[t.id].name:t.label;
+    fsOpen({title: m.phase==='poule'?pLabel(c,m.poule):m.label, sub: k!=null?`${fmt(cp.times[k].start)} · Terrain ${cp.terr[mid]}`:'', na:nm(r.a), nb:nm(r.b),
+      get:()=>[Math.max(0,+$('#sa').value||0), Math.max(0,+$('#sb').value||0)], inc:(s,d)=>A.inc(s,d),
+      status:()=>($('#lvst')||{}).textContent||'', done:()=>A.mAct(cid, mid, 'finish'),
+      doneLbl: m.status==='termine' ? 'Glisser pour enregistrer la correction' : 'Glisser pour terminer le match' }); },
+  fsPx(mid){ if (!PXS) return; if (!PXS.name){ toast('✍️ Écris d’abord ton prénom'); const i=$('#px_nm'); if (i) i.focus(); return; }
+    const c=Store.comps[PXS.cid], cp=compute(c), m=cp.an.by[mid], r=cp.an.res[mid], k=cp.slotOf[mid], p=PXS.mine[mid];
+    const cur=()=>PXS.draft[mid]||{a:p?+p.a:0, b:p?+p.b:0}, nm=t=>t.id?cp.an.tById[t.id].name:t.label;
+    fsOpen({title:pLabel(c,PXS.P), sub: k!=null?`${fmt(cp.times[k].start)} · Terrain ${cp.terr[mid]}`:'', na:nm(r.a), nb:nm(r.b),
+      get:()=>{ const o=cur(); return [+o.a||0, +o.b||0]; }, inc:(s,d)=>A.pxBump(mid,s,d), done:()=>A.pxSend(mid), doneLbl:'Glisser pour envoyer le score' }); }
+};
+document.addEventListener('keydown', e=>{ if (!FS) return; if (e.key==='Escape') fsClose(); });
+window.addEventListener('popstate', ()=>{ if (FS) fsClose(); });
 
 /* ======================= IMPORT D'UNE LISTE (Ucompétition, Usport, Excel, CSV) ======================= */
 // Lecture sans bibliothèque : .xlsx (zip + XML), .csv / .txt (séparateur ; , ou tabulation), ou copier-coller depuis Excel.
@@ -5510,7 +5796,7 @@ function mrow(c, cp, m, fix){
   const drop = Store.teacher && k!=null && m.status==='prevu'; // seuls les matchs commencés ou joués sont figés
   return `<div class="m ${m.status} ${Store.teacher&&(fix||m.status!=='termine')?'tap':''}" ${click} data-mid="${m.id}" ${drop?'data-drop="1"':''}>
     <div class="mt"><span class="tag">${tag}</span><span>${k!=null?`Terrain ${cp.terr[m.id]}`:''}${Store.teacher && m.status==='prevu' && k!=null?`<span class="grip" onpointerdown="gripDown(event,'${c.id}','${m.id}')" onclick="event.stopPropagation()" role="button" aria-label="Glisser pour déplacer ce match" title="Glisser pour déplacer">⠿</span>`:''}${Store.teacher && (m.status==='prevu'||m.status==='encours')?`<button class="mx" onclick="event.stopPropagation();A.askDel('${c.id}','${m.id}')" aria-label="Supprimer ce match" title="Supprimer ce match">✕</button>`:''}</span></div>
-    <div class="mm"><div class="ta ${wA?'w':''}">${sideName(cp.an,r.a)}</div><div class="sc">${sc}</div><div class="tb ${wB?'w':''}">${sideName(cp.an,r.b)}</div></div>${prRow(c,m)}</div>`;
+    ${Store.teacher && !fix && (m.status==='prevu'||m.status==='encours') && r.a.id && r.b.id ? '<div class="tapt">✏️ cliquer pour saisir le score</div>' : ''}<div class="mm"><div class="ta ${wA?'w':''}">${sideName(cp.an,r.a)}</div><div class="sc">${sc}</div><div class="tb ${wB?'w':''}">${sideName(cp.an,r.b)}</div></div>${prRow(c,m)}</div>`;
 }
 
 const isToday = c => dd(c.date)===todayISO();
@@ -6169,7 +6455,7 @@ const A = {
       let g=`<div class="sbig" data-cid="${cid}" data-mid="${mid}" data-auto="${live?1:0}"><div class="bgh"><button onclick="closeModal()">‹ Retour</button><span class="lvst" id="lvst">${m.status==='encours'?'● EN DIRECT':''}</span></div>
         <div class="bgt">${esc(tag)}</div><div class="bgm">${k!=null?`${fmt(cp.times[k].start)} · Terrain ${cp.terr[mid]}`:''}</div>`;
       if (m.status==='termine') g+=`<div class="fixn">✏️ Résultat enregistré${m.forfait?' (forfait)':` : <b>${m.sa??0}–${m.sb??0}</b>`}. Modifiez puis « Enregistrer la correction » : classement et tableau se recalculent.</div>`;
-      g+=`<div class="bgs">${col('a',r.a)}${col('b',r.b)}</div>`;
+      g+=`<div class="bgs">${col('a',r.a)}${col('b',r.b)}</div><button class="btn s full fsb" onclick="A.fsMatch('${cid}','${mid}')">⛶ Saisie en plein écran <small>(grandes touches, idéal pour arbitrer)</small></button>`;
       if (m.phase==='final') g+=`<label class="f">Si égalité, vainqueur (prolongation, tirs au but…)</label><select class="in" id="tbw"><option value="">—</option><option value="a" ${m.tb==='a'?'selected':''}>${nm(r.a)}</option><option value="b" ${m.tb==='b'?'selected':''}>${nm(r.b)}</option></select>`;
       if (live) g+=`<div class="bgn">${m.status==='prevu'?'Le premier point démarre le match. ':''}Chaque point est enregistré et envoyé en direct aux élèves.</div>`;
       g+=`<button class="btn ok bgo" onclick="A.mAct('${cid}','${mid}','finish')">${live?'✔ Match terminé':'✔ Enregistrer la correction'}</button>
@@ -6537,6 +6823,7 @@ const A = {
       return toast(x ? `Impossible : ${who} joue déjà en rotation ${tk+1} (${vs(x.id)}). Déplacez d'abord ce match.` : 'Impossible de placer ce match dans cette rotation');
     }
     const best=ok[0], snap=orderSnap(c);
+    flipCap([mid, best.xid].filter(Boolean));
     Store.update(cid, cc=>{ best.fn(cc); cc.matches.slice().sort((a,b)=>a.order-b.order).forEach((x,i)=>x.order=i); });
     const msg = best.how==='swap' && best.xid!==tmid ? `Match placé en rotation ${tk+1}, échangé avec ${vs(best.xid)} (rotation ${k0+1})`
       : best.how==='swap' ? `Matchs échangés : rotations ${tk+1} ↔ ${k0+1}` : `Match déplacé en rotation ${tk+1}`;
@@ -6553,6 +6840,7 @@ const A = {
     const r=cp.an.res[mid], ids=[r.a.id,r.b.id];
     const clash=cp.slots[t].some(m=>{ const x=cp.an.res[m.id]; return ids.includes(x.a.id)||ids.includes(x.b.id); });
     const snap=orderSnap(c);
+    flipCap([mid]);
     Store.update(cid, c=>{
       const m=c.matches.find(x=>x.id===mid); if (!m) return;
       m.order = dir<0 ? Math.min(...tgt)-0.5 : Math.max(...tgt)+0.5;
@@ -6821,7 +7109,9 @@ const A = {
   ...lateOps,
   ...prOps,
   ...tvOps,
-  ...whoOps
+  ...whoOps,
+  ...calOps,
+  ...fsOps
 };
 function parseLines(t){ return String(t||'').split('\n').map(l=>l.split(/[;\t]/).map(x=>x.trim())).filter(x=>x[0]); }
 

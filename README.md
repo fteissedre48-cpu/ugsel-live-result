@@ -1,6 +1,6 @@
 # UGSEL Live Result (Lozère) : résumé pour reprendre le projet
 
-État au 10 décembre 2026. Le dernier changement fait est la diffusion en pages lisibles.
+État au 10 décembre 2026. Derniers changements : repère « cliquer pour saisir le score », saisie du score en plein écran, programme de poule côté élève, import Excel du calendrier.
 
 ## 1. Pour démarrer une nouvelle discussion
 
@@ -18,6 +18,8 @@ Le fichier HTML est la seule source. Il n'y a rien à compiler et aucun autre fi
 | `Demo-Rencontres-UGSEL-Lozere.html` | Démo côté enseignant, avec des données d'exemple. |
 | `Demo-Eleves-UGSEL-Lozere.html` | Démo côté élève. |
 | `Rencontres-UGSEL-Lozere-demo.zip` | Les 3 fichiers ci-dessus réunis. |
+| `Modele-Calendrier-UGSEL-vierge.xlsx` | Modèle Excel vierge pour le calendrier d’une nouvelle saison. |
+| `Calendrier-UGSEL-2026-2027.xlsx` | Le calendrier actuel au même format (base pour 2027-2028). |
 
 Version en ligne (artefact Claude, privé) : https://claude.ai/artifact/WFkBBjZ7zx7XsyxhiwRAK1
 
@@ -70,6 +72,30 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
   - les fautes d'équipe sont comptées par mi-temps ;
   - le seuil avant penalty se règle de 1 à 15 (5 par défaut) ;
   - une alerte prévient à la faute qui précède le penalty.
+
+### Saisie du score
+- **Enseignant** : sur chaque match à jouer, un petit repère bleu **« ✏️ cliquer pour saisir le score »**, centré juste au-dessus de l'horaire (invisible côté élèves).
+- **Glisser-déposer (poignée ⠿)** : après le dépôt, on voit les lignes glisser vers leur nouvelle place en 0,7 s. Le match déplacé est surligné en orange, l'autre ligne part dans l'autre sens. Même animation pour « ↶ Annuler ».
+- **Élèves** : le bouton s'appelle **« Saisie score par les élèves »** (fenêtre et QR code renommés pareil).
+- **Plein écran** (bouton « ⛶ Saisie en plein écran » dans la fenêtre d'un match, et « ⛶ Compter les points en plein écran » côté élève) :
+  - deux grandes moitiés bleue / orange : **toucher = +1**, glisser vers le bas ou bouton **−1** = un point de moins, vibration ;
+  - le score part en direct à chaque point (enseignant) ;
+  - **glisser la flèche verte** jusqu'au bout pour terminer le match (élève : pour envoyer le score) ;
+  - « ‹ Quitter » ou le bouton retour du téléphone pour sortir.
+- **Page élève du QR code** : en haut, le **programme complet de la poule** (heure, terrain, matchs, scores déjà validés), le match en cours ou le prochain surligné en jaune, la durée des matchs et la pause, le retard éventuel.
+
+### Calendrier des saisons (import Excel) — nouveau
+- Page d'accueil (enseignant), en bas : **« 📅 Calendriers des saisons · importer 2027-2028… »**.
+- **Modèle vierge** : `Modele-Calendrier-UGSEL-vierge.xlsx` (aussi téléchargeable dans l'appli). Feuille « Calendrier » à remplir, feuille « Aide » avec les explications, les codes de catégories et des exemples. Listes déroulantes pour Niveau, Type et Sport.
+- **Une ligne = une activité** : Date (jj/mm/aaaa) · Niveau (C, L, CL) · Type · Sport · Intitulé · Catégories (BF, MF…) · Lieu · Remarque.
+  - Vacances / férié : Type « Sans activité », raison dans « Intitulé ».
+  - Remarque sous la date : Type « Info du jour ».
+  - Date vide = même date que la ligne du dessus.
+- Pour partir de l'année en cours : `Calendrier-UGSEL-2026-2027.xlsx` (ou bouton « ⬇ Excel » dans l'appli), changer les dates, réimporter.
+- À l'import : **aperçu** avant d'enregistrer, lignes refusées (date illisible, hors saison) et points à vérifier (sport ou catégorie inconnus).
+- La saison est reconnue toute seule (1er août → 31 juillet). Une saison importée **remplace** celle de la même période ; on peut la retirer (code enseignant).
+- Le calendrier importé est **partagé** avec tous les téléphones (enseignants et élèves). Aucune règle Firebase à changer pour ça.
+- L'appli bascule seule sur la nouvelle saison : le pied de page indique « Calendrier UGSEL Lozère 2027-2028 · importé le … par … ».
 
 ### Diffusion sur vidéoprojecteur ou TV (bouton 📽, enseignant uniquement)
 - **Branchement :** téléphone relié en USB-C → HDMI, et le téléphone tenu en paysage.
