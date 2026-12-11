@@ -1051,6 +1051,15 @@ html.dark .pxpl2.nx{background:#422006}html.dark .pxpl2.nx .pxst{color:#fde68a}
 .pxnx{margin-top:6px;font-size:14px;background:#eff6ff;color:#1e3a8a;border-radius:10px;padding:7px 10px}html.dark .pxnx{background:#172554;color:#dbeafe}
 .pxlate{font-size:13px;font-weight:800;color:#b45309;margin:2px 0 4px}
 .pxsec{font-weight:900;font-size:16px;margin:14px 0 4px}
+.pxinfo{font-size:13.5px;color:var(--mu);margin:2px 0 6px}.pxinfo b{color:var(--tx)}
+.pxtip{font-size:13.5px;margin:4px 0 8px;color:var(--mu)}.pxtip b{color:var(--tx)}
+.pxlist .m{background:var(--bg);box-shadow:inset 0 0 0 1px var(--ln)}
+.pxlist .m.pxnx2{box-shadow:inset 0 0 0 2px #eab308;background:#fefce8}html.dark .pxlist .m.pxnx2{background:#2a2207}
+.pxlist .m.pxop{box-shadow:inset 0 0 0 2px var(--p2);background:var(--card)}
+.pxlist .m.termine{opacity:.75}
+.pxst2{font-size:12.5px;font-weight:700;text-align:center;margin-top:4px}.pxst2.ok{color:#15803d}.pxst2.se{color:#b45309}.pxst2.lk{color:var(--mu);font-weight:600}
+html.dark .pxst2.ok{color:#4ade80}html.dark .pxst2.se{color:#fbbf24}
+.pxed{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--ln);cursor:default}
 .pxh span:first-child{font-size:15px;font-weight:900}
 .fsp,.fsb{margin-top:8px}.fsb small{display:block;font-weight:600;font-size:12px;opacity:.8}
 /* plein écran */
@@ -5013,35 +5022,36 @@ function prBar(c, cp){ // enseignant : écoute + icône seule si pas de ligne «
 // ---- côté élève
 let PXS=null;
 function pxRoute(){ const r=parseRoute(); if (r.v!=='px' || !r.id || !r.tab || !r.sub) return; if (PXS && PXS.cid===r.id && PXS.P===r.tab && PXS.tok===r.sub){ return pxDraw(); } A.pxOpen(r.id, r.tab, decodeURIComponent(r.sub)); }
-function pxDraw(){
+function pxDraw(){ // page élève du QR code : prénom, puis la liste des matchs ; toucher un match ouvre sa saisie
   if (!PXS) return; const ae=document.activeElement; if (isModalOpen() && ae && $('#sheet').contains(ae) && ae.tagName==='INPUT') return; // l'élève est en train de taper
   const c=Store.comps[PXS.cid], P=PXS.P;
   if (!c) return openModal(`<div class="stx"><div class="bgh"><span class="bgm">📝 Résultats</span></div><div class="meta" style="padding:20px;text-align:center">Chargement…</div></div>`, true);
   const cp=compute(c), ms=c.matches.filter(m=>m.phase==='poule' && m.poule===P && m.status!=='annule').sort((a,b)=>(cp.slotOf[a.id]??99)-(cp.slotOf[b.id]??99) || a.order-b.order);
-  const nm=x=>esc(cp.an.tById[x]?cp.an.tById[x].name:'?'), J=(c.settings||{}).jeu, unit=J&&J.p&&J.p.m==='points'&&+J.p.s>1?'sets gagnés':'points';
-  const done=ms.filter(m=>m.status==='termine').length;
+  const J=(c.settings||{}).jeu, unit=J&&J.p&&J.p.m==='points'&&+J.p.s>1?'sets gagnés':'points', st=c.settings||{};
+  const done=ms.filter(m=>m.status==='termine').length, mineP=m=>{ const p=PXS.mine[m.id]; return p && p.n===PXS.name ? p : null; }, other=m=>{ const p=PXS.mine[m.id]; return p && p.n!==PXS.name ? p : null; };
+  const nx=ms.find(m=>m.status!=='termine' && !PXS.mine[m.id]);
+  if (PXS.open && !ms.some(m=>m.id===PXS.open && m.status!=='termine' && !other(m))) PXS.open=null;
   let h=`<div class="stx"><div class="bgh"><span class="bgm">📝 Saisie du score · ${esc(c.titre||SPORTS[c.sport].l)}</span></div>
-    <div class="bgt">${esc(pLabel(c,P))}</div>
-    <div class="pxpl">${prPlayers(c,P).map(n=>`<span>${esc(n)}</span>`).join('')}</div>
-    ${PXS.err?`<div class="warn">${esc(PXS.err)}</div>`:''}
-    ${PXS.dead?'':`<div class="pxname"><label for="px_nm">✍️ Ton prénom</label><input id="px_nm" class="in ${PXS.name?'':'need'}" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="Obligatoire pour envoyer" value="${esc(PXS.name)}" onchange="A.pxName(this.value)"></div>
-    ${ms.length && done===ms.length?`<div class="pxall">✅ Tous les résultats de la poule sont envoyés et validés. Merci, c'est tout bon !</div>`:`<div class="hint" style="margin:0">Après chaque match, tapez le score (${unit}) puis « Envoyer ». ${prAuto(c)?'Le score compte tout de suite (l’enseignant peut le corriger).':'L’enseignant le valide.'} Plusieurs téléphones possibles : <b>le premier score envoyé compte</b>, les suivants sont refusés (erreur : prévenir l’enseignant). <b>${done}/${ms.length}</b> validés.</div>`}`}`;
-  if (!PXS.dead && ms.length){ const st=c.settings||{}, nx=ms.find(m=>m.status!=='termine' && !PXS.mine[m.id]);
-    const PG=`<div class="pxpg"><div class="pxpgh">📋 Programme de la poule <small>${ms.length} match${ms.length>1?'s':''}${+st.dur?` · ${+st.dur} min${+st.pause?' + '+(+st.pause)+' min de pause':''}`:''}</small></div>
-      ${+c.late&&isToday(c)?`<div class="pxlate">⏰ Retard : les horaires ci-dessous sont décalés de +${+c.late} min</div>`:''}
-      ${ms.map(m=>{ const r=cp.an.res[m.id], k=cp.slotOf[m.id], t=k!=null&&cp.times[k], p=PXS.mine[m.id], e=m.status==='termine', go=nx===m;
-        return `<div class="pxpl2${e?' ok':''}${go?' nx':''}"><b class="pxtm">${t?fmt(t.start):'—'}</b><span class="pxtr">${k!=null?'T'+cp.terr[m.id]:''}</span><span class="pxvs">${nm(r.a.id)} <i>–</i> ${nm(r.b.id)}</span><span class="pxst">${e?(m.forfait?'forfait':m.sa+'–'+m.sb):p?'⏳':m.status==='encours'?'● en cours':go?'👉 à jouer':''}</span></div>`; }).join('')}
-      ${nx?`<div class="pxnx">${nx.status==='encours'?'▶ En cours':'👉 Prochain match'} : <b>${(()=>{ const k=cp.slotOf[nx.id]; return k!=null?fmt(cp.times[k].start)+' · Terrain '+cp.terr[nx.id]:''; })()}</b> · ${nm(cp.an.res[nx.id].a.id)} – ${nm(cp.an.res[nx.id].b.id)}. ${nx.status==='encours'?'':' Soyez prêts à l’heure !'}</div>`:''}</div>`;
-    h=h.includes('<div class="pxname">') ? h.replace('<div class="pxname">', PG+'<div class="pxname">') : h+PG; h+=`<div class="pxsec">✍️ Saisie des scores</div>`; }
-  if (!PXS.dead) h+=ms.map(m=>{ const r=cp.an.res[m.id], k=cp.slotOf[m.id], t=k!=null&&cp.times[k], p=PXS.mine[m.id], d=PXS.draft[m.id]||{a:p?+p.a:0, b:p?+p.b:0};
-    const head=`<div class="pxh"><span>${t?fmt(t.start):''}${k!=null?' · Terrain '+cp.terr[m.id]:''}</span>${m.status==='termine'?`<span class="pxok">✔ Validé${m.by?' · '+esc(m.by):''}</span>`:p?`<span class="pxw">⏳ Envoyé${p.n?' par '+esc(String(p.n).slice(0,20)):''}${prAuto(c)?'':' · en attente'}</span>`:m.status==='encours'?'<span class="pxw">● En cours</span>':''}</div>`;
-    if (m.status==='termine') return `<div class="pxm ok">${head}<div class="pxr"><b>${nm(r.a.id)}</b><span class="pxs">${m.forfait?'Forfait':`${m.sa}–${m.sb}`}</span><b>${nm(r.b.id)}</b></div></div>`;
-    if (p && p.n!==PXS.name) return `<div class="pxm sent">${head}<div class="pxr"><b>${nm(r.a.id)}</b><span class="pxs">${+p.a}–${+p.b}</span><b>${nm(r.b.id)}</b></div><div class="hint" style="margin:6px 0 0">🔒 Score déjà envoyé : c’est lui qui compte. Erreur ? Préviens l’enseignant.</div></div>`;
-    const st=(s,v)=>`<div class="pxk"><button onclick="A.pxBump('${m.id}','${s}',-1)" aria-label="Moins">−</button><input type="number" inputmode="numeric" min="0" value="${v}" aria-label="Score" onchange="A.pxSet('${m.id}','${s}',this.value)" onfocus="this.select()"><button onclick="A.pxBump('${m.id}','${s}',1)" aria-label="Plus">+</button></div>`;
-    return `<div class="pxm ${p?'sent':''}">${head}<div class="pxr"><b>${nm(r.a.id)}</b><span></span><b>${nm(r.b.id)}</b></div>
-      <div class="pxr">${st('a',d.a)}<span>–</span>${st('b',d.b)}</div>
-      <button class="btn ${p&&!PXS.draft[m.id]?'s':'ok'} full" onclick="A.pxSend('${m.id}')">${p&&!PXS.draft[m.id]?'✏️ Renvoyer ce score':'📤 Envoyer'}</button>
-      <button class="btn s full fsp" onclick="A.fsPx('${m.id}')">⛶ Compter les points en plein écran</button></div>`; }).join('');
+    <div class="bgt">${esc(pLabel(c,P))}</div>${PXS.err?`<div class="warn">${esc(PXS.err)}</div>`:''}`;
+  if (PXS.dead) return openModal(h+`</div>`, true);
+  h+=`<div class="pxname"><label for="px_nm">✍️ Ton prénom</label><input id="px_nm" class="in ${PXS.name?'':'need'}" maxlength="20" autocomplete="given-name" autocapitalize="words" placeholder="Obligatoire pour envoyer" value="${esc(PXS.name)}" onchange="A.pxName(this.value)"></div>
+    <div class="pxinfo"><b>${done}/${ms.length}</b> matchs joués${+st.dur?` · ${+st.dur} min${+st.pause?' + '+(+st.pause)+' min de pause':''}`:''}</div>
+    ${+c.late&&isToday(c)?`<div class="pxlate">⏰ Retard : horaires décalés de +${+c.late} min</div>`:''}
+    ${ms.length && done===ms.length?`<div class="pxall">✅ Tous les résultats de la poule sont validés. Merci, c'est tout bon !</div>`:`<div class="pxtip">Touche un match pour saisir son score (${unit}). <b>Le premier score envoyé compte.</b></div>`}`;
+  h+=`<div class="pxlist">`+ms.map(m=>{ const r=cp.an.res[m.id], k=cp.slotOf[m.id], t=k!=null&&cp.times[k], mp=mineP(m), op=other(m), fin=m.status==='termine';
+    const tap=!fin && !op, open=PXS.open===m.id, wA=fin&&r.winner&&r.winner===r.a.id, wB=fin&&r.winner&&r.winner===r.b.id;
+    const sc = fin ? (m.forfait?'<small>Forfait</small>':`${m.sa}<span>–</span>${m.sb}`) : (mp||op) ? `${+(mp||op).a}<span>–</span>${+(mp||op).b}` : m.status==='encours' ? '<small>en cours</small>' : `<small>${t?fmt(t.start):'—'}</small>`;
+    const info = fin ? `<div class="pxst2 ok">✔ Validé${m.by?' · '+esc(m.by):''}</div>` : op ? `<div class="pxst2 lk">🔒 Envoyé par ${esc(String(op.n||'un camarade').slice(0,20))} : c’est ce score qui compte. Erreur ? Préviens l’enseignant.</div>` : mp ? `<div class="pxst2 se">⏳ Envoyé par toi${open?'':' · touche pour corriger'}</div>` : '';
+    const d=PXS.draft[m.id]||{a:mp?+mp.a:0, b:mp?+mp.b:0};
+    const stp=(s,v)=>`<div class="pxk"><button onclick="A.pxBump('${m.id}','${s}',-1)" aria-label="Moins">−</button><input type="number" inputmode="numeric" min="0" value="${v}" aria-label="Score" onchange="A.pxSet('${m.id}','${s}',this.value)" onfocus="this.select()"><button onclick="A.pxBump('${m.id}','${s}',1)" aria-label="Plus">+</button></div>`;
+    const ed = open ? `<div class="pxed" onclick="event.stopPropagation()"><div class="pxr">${stp('a',d.a)}<span>–</span>${stp('b',d.b)}</div>
+        <button class="btn ok full" onclick="A.pxSend('${m.id}')">${mp&&!PXS.draft[m.id]?'✏️ Renvoyer ce score':'📤 Envoyer le score'}</button>
+        <button class="btn s full fsp" onclick="A.fsPx('${m.id}')">⛶ Compter les points en direct (plein écran)</button>
+        <button class="btn s full" onclick="A.pxTog('${m.id}')">Fermer</button></div>` : '';
+    return `<div class="m ${m.status}${tap?' tap':''}${open?' pxop':''}${nx===m&&!open?' pxnx2':''}" data-mid="${m.id}" ${tap?`onclick="A.pxTog('${m.id}')"`:''}>
+      <div class="mt"><span class="tag">${t?fmt(t.start):''}${nx===m?' · '+(m.status==='encours'?'en cours':'prochain'):''}</span><span>${k!=null?'Terrain '+cp.terr[m.id]:''}</span></div>
+      ${tap&&!open&&!mp?'<div class="tapt">✏️ toucher pour saisir le score</div>':''}
+      <div class="mm"><div class="ta ${wA?'w':''}">${sideName(cp.an,r.a)}</div><div class="sc">${sc}</div><div class="tb ${wB?'w':''}">${sideName(cp.an,r.b)}</div></div>${info}${ed}</div>`; }).join('')+`</div>`;
   openModal(h+`</div>`, true); }
 const prOps = {
   prPick(cid){ const c=Store.comps[cid]; if (!c) return; const P=prPoules(c), cp=compute(c);
@@ -5077,6 +5087,7 @@ const prOps = {
     try { PXS.mine=await PR_IO.mine(cid, P, tok); } catch(e){ PXS.dead=/refus/.test(e.message); PXS.err=PXS.dead?'Ce QR code n’est pas (ou plus) valable : demandez-en un nouveau à l’enseignant.':'Pas de réseau pour l’instant.'; }
     clearInterval(PXS.timer); PXS.timer=setInterval(async()=>{ if (!PXS || document.hidden || PXS.dead) return; try { const d=await PR_IO.mine(PXS.cid, PXS.P, PXS.tok); const was=JSON.stringify(PXS.mine); PXS.mine=d; PXS.err=''; if (was!==JSON.stringify(d)) pxDraw(); } catch(e){ if (/refus/.test(e.message)){ PXS.dead=true; PXS.err='Ce QR code n’est plus valable : demandez-en un nouveau à l’enseignant.'; pxDraw(); } } }, 5000);
     pxDraw(); },
+  pxTog(mid){ if (!PXS) return; PXS.open = PXS.open===mid ? null : mid; pxDraw(); if (PXS.open) setTimeout(()=>{ const e=document.querySelector(`#sheet .m[data-mid="${mid}"]`); if (e) e.scrollIntoView({block:'nearest', behavior:'smooth'}); }, 30); },
   pxBump(mid, s, d){ const p=PXS.mine[mid], o=PXS.draft[mid]||{a:p?+p.a:0, b:p?+p.b:0}; o[s]=Math.max(0,(+o[s]||0)+d); PXS.draft[mid]=o; pxDraw(); },
   pxSet(mid, s, v){ const p=PXS.mine[mid], o=PXS.draft[mid]||{a:p?+p.a:0, b:p?+p.b:0}; o[s]=Math.max(0,Math.round(+v||0)); PXS.draft[mid]=o; },
   pxName(v){ PXS.name=String(v||'').trim().slice(0,20); lsSet('rv_pxname', PXS.name); const i=$('#px_nm'); if (i) i.classList.toggle('need', !PXS.name); },
@@ -5090,7 +5101,7 @@ const prOps = {
     const p=PXS.mine[mid];
     if (p && p.n!==PXS.name){ delete PXS.draft[mid]; pxDraw(); return toast(`🔒 ${String(p.n||'Un camarade').slice(0,20)} a déjà envoyé ${+p.a}–${+p.b} : c’est ce score qui compte. Erreur ? Préviens l’enseignant.`); }
     const v={a:d.a, b:d.b, t:Date.now(), n:PXS.name};
-    try { await PR_IO.put(PXS.cid, PXS.P, PXS.tok, mid, v); PXS.mine[mid]=v; delete PXS.draft[mid]; toast(prAuto(c)?'📤 Envoyé : score enregistré':'📤 Envoyé à l’enseignant'); if (navigator.vibrate) try{ navigator.vibrate(20); }catch(e){} }
+    try { await PR_IO.put(PXS.cid, PXS.P, PXS.tok, mid, v); PXS.mine[mid]=v; delete PXS.draft[mid]; if (PXS.open===mid) PXS.open=null; toast(prAuto(c)?'📤 Envoyé : score enregistré':'📤 Envoyé à l’enseignant'); if (navigator.vibrate) try{ navigator.vibrate(20); }catch(e){} }
     catch(e){ if (/refus/.test(e.message)){ PXS.dead=true; PXS.err='Ce QR code n’est plus valable : demandez-en un nouveau à l’enseignant.'; } else toast('Pas de réseau : réessayez dans un instant'); }
     const ae=document.activeElement; if (ae) ae.blur(); pxDraw(); }
 };

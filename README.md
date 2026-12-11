@@ -89,7 +89,7 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
   - le score part en direct à chaque point (enseignant) ;
   - **glisser la flèche verte** jusqu'au bout pour terminer le match (élève : pour envoyer le score) ;
   - « ‹ Quitter » ou le bouton retour du téléphone pour sortir.
-- **Page élève du QR code** : en haut, le **programme complet de la poule** (heure, terrain, matchs, scores déjà validés), le match en cours ou le prochain surligné en jaune, la durée des matchs et la pause, le retard éventuel.
+- **Page élève du QR code** (même présentation que la liste « Direct / Programme » de l'enseignant) : tout en haut **« Ton prénom »**, puis la **liste des matchs de la poule** (heure, terrain, équipes, score validé ou heure prévue), le prochain match surligné en jaune. Les **+ / −** n'apparaissent qu'en **touchant un match** : « 📤 Envoyer le score » ou « ⛶ Compter les points en direct ». Un match envoyé par un autre élève est verrouillé 🔒.
 
 ### Calendrier des saisons (import Excel) — nouveau
 - Page d'accueil (enseignant), en bas : **« 📅 Calendriers des saisons · importer 2027-2028… »**.
