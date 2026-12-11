@@ -104,6 +104,14 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 - Le calendrier importé est **partagé** avec tous les téléphones (enseignants et élèves). Aucune règle Firebase à changer pour ça.
 - L'appli bascule seule sur la nouvelle saison : le pied de page indique « Calendrier UGSEL Lozère 2027-2028 · importé le … par … ».
 
+### Réseaux sociaux (après la clôture) — nouveau
+- À la clôture d'une rencontre ou d'une journée, l'appli propose **« 📸 Préparer »**. Le bouton **« 📸 Réseaux sociaux »** reste ensuite dans le bandeau « Clôturée » (enseignants).
+- **Rencontre à matchs** : 3 images (podium, classement final ou classement des poules, tous les matchs). **Natation, athlé, cross** : podiums des épreuves et classement des établissements.
+- **Journée** : une image « Résultats du jour » avec le vainqueur de chaque activité.
+- Format 1080 × 1350 (Instagram, Facebook), logo UGSEL, « ● Live Result ». Texte proposé (modifiable) avec podium, nombre de matchs et de buts, remerciements, lien vers les résultats et hashtags.
+- **« 📤 Partager »** ouvre le menu du téléphone (Instagram, Facebook, WhatsApp…) ; le texte est copié pour le coller sous la publication. Sinon : « ⬇ Télécharger les images » et « 📋 Copier le texte ».
+- Noms d'élèves abrégés (« Léa D. »). Rappel affiché : vérifier l'accord des familles.
+
 ### Diffusion sur vidéoprojecteur ou TV (bouton 📽, enseignant uniquement)
 - **Branchement :** téléphone relié en USB-C → HDMI, et le téléphone tenu en paysage.
 - **Choix des écrans :**

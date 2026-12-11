@@ -214,6 +214,8 @@ textarea.in{min-height:140px;font-size:14px}
 #inst button{font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:9px 12px;border:1px solid var(--ln);background:transparent;color:var(--tx);cursor:pointer;min-height:40px}
 #inst button.ok{background:var(--p2);border-color:var(--p2);color:#fff}
 body.hasnav #inst{bottom:calc(86px + env(safe-area-inset-bottom))}
+.socs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px 8px}
+.socs img{flex:0 0 78%;max-width:340px;width:78%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;scroll-snap-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90vw}
 #toast.show{opacity:1}
 .fab{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));background:#f59e0b;color:#111;border:0;border-radius:99px;padding:13px 18px;font-weight:750;box-shadow:0 4px 14px rgba(0,0,0,.2);z-index:15}
@@ -3654,12 +3656,12 @@ const jLocked = d => jClosed(d) && !UNLOCK[d];
 function lockBar(d){ const j=Store.comps[jId(d)]||{}, when=j.at?new Date(j.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(j.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
   if (!Store.teacher) return `<div class="lockb">🏁 Journée clôturée : résultats définitifs.</div>`;
   return UNLOCK[d] ? `<div class="lockb open">✏️ Correction en cours (journée clôturée ${when?'le '+when:''}). <button class="btn sm" onclick="A.relock('${d}')">🔒 Reverrouiller</button></div>`
-    : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs. <button class="btn sm s" onclick="A.unlockDay('${d}')">✏️ Corriger (code)</button></div>`; }
+    : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs. <button class="btn sm s" onclick="A.unlockDay('${d}')">✏️ Corriger (code)</button> <button class="btn sm ok" onclick="A.socDay('${d}')">📸 Réseaux sociaux</button></div>`; }
 // clôture d'une activité (rencontre) : résultats définitifs, correction avec le code
 let LOCKR=false;
 function cLockBar(c){ const when=c.closedAt?new Date(c.closedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(c.closedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
   return UNLOCK[c.id] ? `<div class="lockb open">✏️ Correction en cours (clôturée${when?' le '+when:''}). <button class="btn sm" onclick="A.relockComp('${c.id}')">🔒 Reverrouiller</button></div>`
-    : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs.<div class="btns"><button class="btn sm s" onclick="A.unlockComp('${c.id}')">✏️ Corriger (code)</button><button class="btn sm s" onclick="A.reopenComp('${c.id}')">↩️ Rouvrir</button></div></div>`; }
+    : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs.<div class="btns"><button class="btn sm s" onclick="A.unlockComp('${c.id}')">✏️ Corriger (code)</button><button class="btn sm s" onclick="A.reopenComp('${c.id}')">↩️ Rouvrir</button><button class="btn sm ok" onclick="A.socComp('${c.id}')">📸 Réseaux sociaux</button></div></div>`; }
 function render(force){
   if (DRAG) { pending=true; return; }
   const ae=document.activeElement;
@@ -5106,6 +5108,137 @@ const prOps = {
     try { await PR_IO.put(PXS.cid, PXS.P, PXS.tok, mid, v); PXS.mine[mid]=v; delete PXS.draft[mid]; if (PXS.open===mid) PXS.open=null; toast(prAuto(c)?'📤 Envoyé : score enregistré':'📤 Envoyé à l’enseignant'); if (navigator.vibrate) try{ navigator.vibrate(20); }catch(e){} }
     catch(e){ if (/refus/.test(e.message)){ PXS.dead=true; PXS.err='Ce QR code n’est plus valable : demandez-en un nouveau à l’enseignant.'; } else toast('Pas de réseau : réessayez dans un instant'); }
     const ae=document.activeElement; if (ae) ae.blur(); pxDraw(); }
+};
+
+/* ======================= RÉSEAUX SOCIAUX : images + texte après la clôture =======================
+   Pour une rencontre clôturée : 1) podium, 2) classement, 3) résultats des matchs (ou podiums des épreuves).
+   Pour une journée clôturée : une image « Résultats du jour » (toutes les activités).
+   Images 1080 × 1350 (format portrait d'Instagram et Facebook), dessinées sur l'appareil, sans envoi nulle part.
+   Partage : bouton « Partager » du téléphone (Instagram, Facebook, WhatsApp…) ou téléchargement. */
+const SOC = {W:1080, H:1350, blue:'#0b3d6b', blue2:'#1565c0', red:'#ff2d55', gold:'#f5b301', silver:'#aeb8c4', bronze:'#cd7f32', ink:'#14202e', mu:'#5d6b7d', bg:'#f3f6fb'};
+const SOC_UNIT = {football:'buts', futsal:'buts', handball:'buts', basketball:'points'};
+let SOCX = null; // {title, slides:[{name, canvas}], text}
+const socLogo = () => SOC._logo || (SOC._logo = new Promise(ok => { const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); const m=/src="([^"]+)"/.exec(CONFIG.logo ? `src="${CONFIG.logo}"` : LOGO); i.src = m ? m[1] : ''; }));
+const socTeam = t => t ? (tAbr(t) || t.name) : '?';
+const socFont = (w, px) => `${w} ${px}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+function socFit(x, s, maxW, w, px, min){ let p=px; x.font=socFont(w,p); while (p>min && x.measureText(s).width>maxW){ p-=2; x.font=socFont(w,p); } return p; }
+function socWrap(x, s, maxW, maxL){ const words=String(s).split(/\s+/), L=[]; let cur='';
+  words.forEach(w=>{ const t=cur?cur+' '+w:w; if (x.measureText(t).width<=maxW || !cur) cur=t; else { L.push(cur); cur=w; } }); if (cur) L.push(cur);
+  if (L.length>maxL){ L.length=maxL; let l=L[maxL-1]; while (l.length>1 && x.measureText(l+'…').width>maxW) l=l.slice(0,-1); L[maxL-1]=l+'…'; } return L; }
+function socRR(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
+// cadre commun : bandeau bleu (logo, Live Result, sport, titre, date et lieu), fond clair, pied de page
+async function socFrame(o){ // o: {ico, title, sub, tag}
+  const cv=document.createElement('canvas'); cv.width=SOC.W; cv.height=SOC.H; const x=cv.getContext('2d'), W=SOC.W;
+  x.fillStyle=SOC.bg; x.fillRect(0,0,W,SOC.H);
+  const g=x.createLinearGradient(0,0,W,380); g.addColorStop(0,SOC.blue); g.addColorStop(1,SOC.blue2); x.fillStyle=g; x.fillRect(0,0,W,380);
+  const lg=await socLogo(); x.fillStyle='#fff'; socRR(x,56,48,176,144,22); x.fill(); if (lg) x.drawImage(lg,64,52,160,136);
+  x.fillStyle=SOC.red; x.beginPath(); x.arc(272,98,13,0,7); x.fill(); x.strokeStyle='rgba(255,255,255,.9)'; x.lineWidth=4; x.stroke();
+  x.fillStyle='#fff'; x.font=socFont('italic 900',54); x.textBaseline='middle'; x.fillText('Live Result',300,100);
+  x.font=socFont(700,30); x.fillStyle='rgba(255,255,255,.75)'; x.fillText('UGSEL Lozère · sport scolaire',272,158);
+  if (o.tag){ x.font=socFont(800,28); const tw=x.measureText(o.tag).width+40; x.fillStyle='rgba(255,255,255,.16)'; socRR(x,W-56-tw,64,tw,56,28); x.fill(); x.fillStyle='#fff'; x.fillText(o.tag,W-56-tw+20,93); }
+  x.textBaseline='alphabetic'; x.fillStyle='#fff';
+  const ti=(o.ico?o.ico+' ':'')+o.title; socFit(x, ti, W-112, 900, 62, 36); x.fillText(ti,56,290);
+  x.font=socFont(600,32); x.fillStyle='rgba(255,255,255,.88)'; x.fillText(socWrap(x,o.sub,W-112,1)[0],56,345);
+  x.fillStyle=SOC.mu; x.font=socFont(600,26); x.textAlign='center'; x.fillText('Résultats en direct : UGSEL Live Result', W/2, SOC.H-40); x.textAlign='left';
+  return {cv, x, top:420, bot:SOC.H-90}; }
+function socPodium(f, P){ // P: [{name, sub}] (1er, 2e, 3e)
+  const {x}=f, W=SOC.W, base=f.bot-30, cols=[[1,SOC.silver,400],[0,SOC.gold,520],[2,SOC.bronze,320]], cw=300, gap=24, X0=(W-3*cw-2*gap)/2;
+  x.textAlign='center';
+  cols.forEach(([i,col,h],k)=>{ const p=P[i]; if (!p) return; const X=X0+k*(cw+gap), Y=base-h;
+    x.fillStyle=col; socRR(x,X,Y,cw,h+30,24); x.fill();
+    x.fillStyle='rgba(255,255,255,.95)'; x.font=socFont(900,i===0?120:96); x.fillText(String(i+1), X+cw/2, Y+(i===0?150:120));
+    x.font=socFont(700,72); x.fillText(['🥇','🥈','🥉'][i], X+cw/2, Y-200+(i===0?-10:0));
+    x.fillStyle=SOC.ink; const fz=i===0?42:36; x.font=socFont(800,fz); const L=socWrap(x,p.name,cw,3); L.forEach((l,j)=>{ socFit(x,l,cw,800,fz,22); x.fillText(l, X+cw/2, Y-130+(i===0?-10:0)+j*(fz+6)); });
+    if (p.sub){ x.fillStyle=SOC.mu; x.font=socFont(600,26); x.fillText(socWrap(x,p.sub,cw,1)[0], X+cw/2, Y-130+(i===0?-10:0)+L.length*(i===0?44:38)+4); } });
+  x.textAlign='left'; }
+function socRows(f, title, rows, opt){ // rows: [{l, m, r, hl, h:titre de section}]
+  const {x}=f, W=SOC.W; let y=f.top+20;
+  x.fillStyle=SOC.ink; x.font=socFont(900,44); x.fillText(title,56,y+30); y+=70;
+  const n=rows.length, rh=Math.max(46, Math.min(opt&&opt.mode==='match'?92:78, Math.floor((f.bot-y-10)/Math.max(1,n)))), fs=Math.round(rh*0.46);
+  rows.forEach((r,i)=>{ const Y=y+i*rh;
+    if (r.h){ x.fillStyle=SOC.blue2; x.font=socFont(900,Math.round(fs*0.9)); x.fillText(r.h,56,Y+rh*0.68); return; }
+    if (r.hl){ x.fillStyle=r.hl; socRR(x,40,Y+3,W-80,rh-6,16); x.fill(); } else if (i%2===0){ x.fillStyle='#fff'; socRR(x,40,Y+3,W-80,rh-6,16); x.fill(); }
+    x.textBaseline='middle'; const cy=Y+rh/2;
+    if (opt && opt.mode==='match'){ const mw=150, nw=(W-mw)/2-70, ty=r.tag?cy+fs*0.28:cy, nm=t=>{ const q=socFit(x,t,nw,800,fs,Math.round(fs*0.68)); x.font=socFont(800,q); return socWrap(x,t,nw,1)[0]; };
+      if (r.tag){ x.textAlign='center'; x.fillStyle=SOC.mu; x.font=socFont(700,Math.round(fs*0.55)); x.fillText(r.tag,W/2,Y+fs*0.48); }
+      x.fillStyle=SOC.ink; x.textAlign='right'; x.fillText(nm(r.l), W/2-mw/2-10, ty);
+      x.textAlign='left'; x.fillText(nm(r.r), W/2+mw/2+10, ty);
+      x.textAlign='center'; x.fillStyle=SOC.blue; x.font=socFont(900,fs+6); x.fillText(r.m, W/2, ty); }
+    else { x.textAlign='left'; x.fillStyle=SOC.blue; x.font=socFont(900,fs+4); x.fillText(r.l,64,cy);
+      x.fillStyle=SOC.ink; x.font=socFont(800,fs); x.fillText(socWrap(x,r.m,W-300,1)[0],150,cy);
+      if (r.r){ x.textAlign='right'; x.fillStyle=SOC.mu; x.font=socFont(700,Math.round(fs*0.85)); x.fillText(r.r,W-64,cy); } }
+    x.textAlign='left'; x.textBaseline='alphabetic'; }); }
+const socMed = k => k<=3 ? ['🥇','🥈','🥉'][k-1] : String(k);
+async function socComp(c){ // images + texte d'une rencontre
+  const cp=compute(c), sp=SPORTS[c.sport]||{l:c.sport,i:'🏅'}, cat=catLabel(c.cat), date=longDate(c.date), lieu=c.lieu||'';
+  const head={ico:sp.i, title:c.titre||sp.l, sub:[c.titre?sp.l:'', cat, date, lieu].filter(Boolean).join(' · '), tag:'Résultats'}, S=[];
+  const url=location.origin+location.pathname+'?eleve', tags='#UGSEL #UGSELLozere #SportScolaire #Lozere #'+String(sp.l).normalize('NFD').replace(/[^A-Za-z]/g,'');
+  let pod=[], txt='';
+  if (c.kind==='match'){ const an=cp.an, F=finalRanking(c, an).filter(r=>r.place), hasF=c.matches.some(m=>m.phase==='final' && m.status!=='annule'), P=[...new Set(c.teams.map(t=>t.poule).filter(Boolean))].sort();
+    pod=F.slice(0,3).map(r=>({name:socTeam(r.t)}));
+    const f1=await socFrame(head); socPodium(f1, pod); S.push({name:'1-podium', cv:f1.cv});
+    const f2=await socFrame({...head, tag:'Classement'});
+    if (hasF || P.length<2) socRows(f2, 'Classement final', F.slice(0,16).map(r=>({l:socMed(r.place), m:socTeam(r.t), hl:r.place===1?'#fff4cc':null})));
+    else socRows(f2, 'Classement des poules', P.flatMap(p=>[{h:pLabel(c,p)}, ...an.st[p].slice(0,6).map(s=>({l:socMed(s.rank), m:socTeam(an.tById[s.id]), r:s.pts+' pts'}))]).slice(0,18));
+    S.push({name:'2-classement', cv:f2.cv});
+    const done=c.matches.filter(m=>m.status==='termine' && !an.res[m.id].phantom), fin=done.filter(m=>m.phase==='final').sort((a,b)=>(b.place?-b.place[0]:0)-(a.place?-a.place[0]:0)), po=done.filter(m=>m.phase==='poule');
+    let list=[...fin, ...po]; const more=list.length>14 ? list.length-14 : 0; if (more) list=list.slice(0,14);
+    if (list.length){ const f3=await socFrame({...head, tag:'Matchs'}), nm=s=>s.id?socTeam(an.tById[s.id]):(s.label||'?');
+      socRows(f3, more?`Les matchs (${list.length} sur ${done.length})`:'Tous les matchs', list.map(m=>{ const r=an.res[m.id]; return {l:nm(r.a), r:nm(r.b), m:m.forfait?'forfait':`${m.sa} – ${m.sb}`, tag:m.phase==='final'?(m.label||'Finale'):pLabel(c,m.poule)}; }), {mode:'match'});
+      S.push({name:'3-matchs', cv:f3.cv}); }
+    const u=SOC_UNIT[c.sport], tot=done.reduce((s,m)=>s+(+m.sa||0)+(+m.sb||0),0);
+    txt=`${sp.i} ${c.titre||sp.l} · ${cat}\n📅 ${date[0].toUpperCase()+date.slice(1)}${lieu?'\n📍 '+lieu:''}\n\n`
+      +(pod.length?`🏆 Le podium :\n${pod.map((p,i)=>`${['🥇','🥈','🥉'][i]} ${p.name}`).join('\n')}\n\n`:'')
+      +`${done.length} match${done.length>1?'s':''} disputé${done.length>1?'s':''}${u&&tot?`, ${tot} ${u} marqués`:''}. Bravo à toutes les équipes, et merci aux enseignants, arbitres et jeunes officiels ! 👏\n\n📲 Tous les résultats : ${url}\n\n${tags}`;
+  } else { const eps=cp.act.filter(e=>e.status!=='annule'), N=+c.settings.teamN||3;
+    const nm=p=>{ const w=String(p.name||'').trim().split(/\s+/); return w.length<2 ? p.name : w[w.length-1]+' '+w.slice(0,-1).map(s=>s[0].toUpperCase()+'.').join(''); }; // « Léa D. » sur les réseaux
+    const f1=await socFrame(head);
+    const blocks=eps.slice(0,8).map(e=>({e, top:rankEp(e).ok.filter(r=>r.rank<=3).slice(0,3)})).filter(b=>b.top.length);
+    socRows(f1, 'Les podiums', blocks.flatMap(b=>[{h:b.e.name}, ...b.top.map(r=>({l:socMed(r.rank), m:nm(r.p)+(r.p.etab?' · '+etabShort(r.p.etab):''), r:String(r.p.res||'')}))]).slice(0,20));
+    S.push({name:'1-podiums', cv:f1.cv});
+    const g={}; eps.forEach(e=>teamRank(e,N).forEach(t=>{ if (t.rank){ g[t.etab]=g[t.etab]||{s:0,n:0}; g[t.etab].s+=t.rank; g[t.etab].n++; } }));
+    const L=Object.entries(g).map(([etab,v])=>({etab,...v})).sort((a,b)=>b.n-a.n || a.s-b.s);
+    if (L.length){ const f2=await socFrame({...head, tag:'Établissements'}); socRows(f2, 'Classement des établissements', L.slice(0,14).map((t,i)=>({l:socMed(i+1), m:etabShort(t.etab), hl:i===0?'#fff4cc':null})));
+      S.push({name:'2-etablissements', cv:f2.cv}); pod=L.slice(0,3).map(t=>({name:etabShort(t.etab)})); }
+    txt=`${sp.i} ${c.titre||sp.l} · ${cat}\n📅 ${date[0].toUpperCase()+date.slice(1)}${lieu?'\n📍 '+lieu:''}\n\n`
+      +(pod.length?`🏆 Établissements :\n${pod.map((p,i)=>`${['🥇','🥈','🥉'][i]} ${p.name}`).join('\n')}\n\n`:'')
+      +`${eps.length} épreuve${eps.length>1?'s':''}. Bravo à tous les participants, et merci aux enseignants et jeunes officiels ! 👏\n\n📲 Tous les résultats : ${url}\n\n${tags}`; }
+  return {title:compTitle(c), slides:S, text:txt, file:'UGSEL-'+(c.titre||sp.l)+'-'+dd(c.date)}; }
+async function socDay(d){ // une image pour toute la journée
+  const cs=compsOn(d).filter(c=>c.kind==='match'||c.kind==='perf').sort((a,b)=>compTitle(a).localeCompare(compTitle(b),'fr')), date=longDate(d), url=location.origin+location.pathname+'?eleve';
+  const win=c=>{ if (c.kind==='match'){ const r=finalRanking(c, compute(c).an).find(r=>r.place===1); return r?socTeam(r.t):'—'; }
+    const N=+c.settings.teamN||3, g={}; compute(c).act.forEach(e=>teamRank(e,N).forEach(t=>{ if (t.rank){ g[t.etab]=g[t.etab]||{s:0,n:0}; g[t.etab].s+=t.rank; g[t.etab].n++; } }));
+    const b=Object.entries(g).sort((a,b)=>b[1].n-a[1].n || a[1].s-b[1].s)[0]; return b?etabShort(b[0]):'—'; };
+  const rows=cs.map(c=>({sp:SPORTS[c.sport]||{i:'🏅',l:c.sport}, t:(c.titre||(SPORTS[c.sport]||{}).l)+' · '+catLabel(c.cat), w:win(c)}));
+  const f=await socFrame({ico:'🏅', title:'Résultats du jour', sub:date[0].toUpperCase()+date.slice(1), tag:cs.length+' activité'+(cs.length>1?'s':'')});
+  const {x}=f, W=SOC.W; const n9=Math.min(9,rows.length)||1, rh=Math.max(90, Math.min(170, Math.floor((f.bot-f.top-10)/n9))); let y=f.top+10+Math.max(0,(f.bot-f.top-10-n9*rh)/3);
+  rows.slice(0,9).forEach((r,i)=>{ const Y=y+i*rh; x.fillStyle='#fff'; socRR(x,40,Y+6,W-80,rh-12,20); x.fill();
+    x.font=socFont(400,Math.round(rh*0.42)); x.textBaseline='middle'; x.fillText(r.sp.i,64,Y+rh/2);
+    x.fillStyle=SOC.mu; x.font=socFont(700,Math.round(rh*0.2)); x.fillText(socWrap(x,r.t,W-260,1)[0],150,Y+rh*0.34);
+    x.fillStyle=SOC.ink; x.font=socFont(900,Math.round(rh*0.27)); x.fillText(socWrap(x,'🥇 '+r.w,W-260,1)[0],150,Y+rh*0.66); x.textBaseline='alphabetic'; });
+  const txt=`🏅 Journée UGSEL Lozère du ${date}\n\n${rows.map(r=>`${r.sp.i} ${r.t} : 🥇 ${r.w}`).join('\n')}\n\nBravo à tous les élèves, et merci aux enseignants, arbitres et jeunes officiels ! 👏\n\n📲 Tous les résultats : ${url}\n\n#UGSEL #UGSELLozere #SportScolaire #Lozere`;
+  return {title:'Journée du '+date, slides:[{name:'journee', cv:f.cv}], text:txt, file:'UGSEL-journee-'+dd(d)}; }
+function socShow(){ const S=SOCX; if (!S) return;
+  openModal(`<div class="stx"><div class="bgh"><button onclick="closeModal()">‹ Retour</button><span class="bgm">📸 Pour les réseaux sociaux</span></div>
+    <div class="bgt">${esc(S.title)}</div>
+    <div class="hint" style="margin:0 0 8px">${S.slides.length} image${S.slides.length>1?'s':''} prête${S.slides.length>1?'s':''} à publier (format Instagram / Facebook), et un texte à coller en dessous. Faites glisser pour voir les images.</div>
+    <div class="socs">${S.slides.map((s,i)=>`<img src="${s.url}" alt="Image ${i+1}">`).join('')}</div>
+    <button class="btn ok full" onclick="A.socShare()">📤 Partager (Instagram, Facebook, WhatsApp…)</button>
+    <div class="btns"><button class="btn s" onclick="A.socDl()">⬇ Télécharger les images</button><button class="btn s" onclick="A.copy(SOCX.text)">📋 Copier le texte</button></div>
+    <label class="f" for="soc_t">Texte proposé <small>(modifiable)</small></label><textarea id="soc_t" class="in" rows="10" oninput="SOCX.text=this.value">${esc(S.text)}</textarea>
+    <div class="hint">⚠️ Avant de publier : vérifiez que les familles ont donné leur accord (noms, photos). Les noms d'élèves sont abrégés (« Léa D. »).</div></div>`, true); }
+async function socBuild(p){ toast('📸 Préparation des images…');
+  try { const S=await p; for (const s of S.slides) s.blob=await new Promise(ok=>s.cv.toBlob(ok,'image/png')); S.slides.forEach(s=>s.url=URL.createObjectURL(s.blob)); SOCX=S; socShow(); }
+  catch(e){ console.error(e); toast('Images impossibles sur cet appareil'); } }
+const socOps = {
+  socComp(id){ const c=Store.comps[id]; if (c) socBuild(socComp(c)); },
+  socDay(d){ socBuild(socDay(d)); },
+  async socShare(){ const S=SOCX; if (!S) return; const files=S.slides.map((s,i)=>new File([s.blob], `${S.file}-${i+1}.png`.replace(/[^\w.-]+/g,'-'), {type:'image/png'}));
+    try { if (navigator.canShare && navigator.canShare({files})){ try { await navigator.clipboard.writeText(S.text); toast('Texte copié : collez-le sous la publication'); } catch(e){} await navigator.share({files, text:S.text, title:S.title}); return; } } catch(e){ if (e && e.name==='AbortError') return; }
+    A.socDl(); toast('Partage direct impossible ici : images téléchargées'); },
+  socDl(){ const S=SOCX; if (!S) return; S.slides.forEach((s,i)=>setTimeout(()=>calDl(`${S.file}-${i+1}.png`.replace(/[^\w.-]+/g,'-'), s.blob), i*400)); },
+  socAsk(id){ openModal(`<h3>🏁 Clôturée !</h3><div class="meta">Voulez-vous préparer les images et le texte pour les réseaux sociaux ?</div>
+    <div class="btns"><button class="btn s" onclick="closeModal()">Plus tard</button><button class="btn ok" onclick="${id.startsWith('J')?`A.socDay('${id.slice(1)}')`:`A.socComp('${id}')`}">📸 Préparer</button></div>`); }
 };
 
 /* ======================= DIFFUSION SUR VIDÉOPROJECTEUR / TV (téléphone branché en USB-C → HDMI) ======================= */
@@ -6803,7 +6936,7 @@ const A = {
   closeComp(id){ const c=Store.comps[id]; if (!c) return;
     openModal(`<h3>🏁 Clôturer la journée ?</h3><div class="meta">${esc(compTitle(c))}<br>Les résultats deviennent définitifs (lecture seule pour tous). Vous pourrez corriger ensuite avec le code enseignant.</div>
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn ok" onclick="A.closeCompGo('${id}')">🏁 Clôturer</button></div>`); },
-  async closeCompGo(id){ closeModal(); await Store.update(id, c=>{ c.closed=true; c.closedAt=Date.now(); }); delete UNLOCK[id]; toast('Journée clôturée · résultats définitifs'); render(true); },
+  async closeCompGo(id){ closeModal(); await Store.update(id, c=>{ c.closed=true; c.closedAt=Date.now(); }); delete UNLOCK[id]; toast('Journée clôturée · résultats définitifs'); render(true); setTimeout(()=>A.socAsk(id), 400); },
   unlockComp(id){ A.pin('Corriger une journée clôturée', 'Saisissez le code enseignant pour modifier les résultats sur cet appareil.', ()=>{ closeModal(); UNLOCK[id]=true; toast('Correction autorisée'); render(true); }, '✏️ Corriger'); },
   relockComp(id){ delete UNLOCK[id]; toast('Reverrouillé'); render(true); },
   reopenComp(id){ A.pin('Rouvrir cette journée ?', 'Les résultats redeviennent modifiables pour tous les enseignants.', async ()=>{ closeModal(); await Store.update(id, c=>{ c.closed=false; }); delete UNLOCK[id]; toast('Journée rouverte'); render(true); }, '↩️ Rouvrir'); },
@@ -6812,7 +6945,7 @@ const A = {
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn ok" onclick="A.closeDayGo()">🏁 Clôturer</button></div>`); },
   async closeDayGo(){ const d=A._cd, id=jId(d); closeModal();
     if (Store.comps[id]) await Store.update(id, c=>{ c.closed=true; c.at=Date.now(); }); else await Store.create({id, kind:'jour', date:d, closed:true, at:Date.now()});
-    delete UNLOCK[d]; toast('Journée clôturée'); render(true); },
+    delete UNLOCK[d]; toast('Journée clôturée'); render(true); setTimeout(()=>A.socAsk(id), 400); },
   unlockDay(d){ A.pin('Corriger une journée clôturée', 'Saisissez le code enseignant pour modifier les résultats sur cet appareil.', ()=>{ closeModal(); UNLOCK[d]=true; toast('Correction autorisée'); render(true); }, '✏️ Corriger'); },
   relock(d){ delete UNLOCK[d]; toast('Journée reverrouillée'); render(true); },
   reopenDay(d){ A.pin('Rouvrir la journée ?', 'Les résultats redeviennent modifiables pour tous les enseignants.', async ()=>{ closeModal(); await Store.update(jId(d), c=>{ c.closed=false; }); delete UNLOCK[d]; toast('Journée rouverte'); render(true); }, '↩️ Rouvrir'); },
@@ -7175,6 +7308,7 @@ const A = {
   ...stOps,
   ...lateOps,
   ...prOps,
+  ...socOps,
   ...tvOps,
   ...whoOps,
   ...calOps,
