@@ -113,7 +113,7 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 - Noms d'élèves abrégés (« Léa D. »). Rappel affiché : vérifier l'accord des familles.
 
 ### Diffusion sur vidéoprojecteur ou TV (bouton 📽, enseignant uniquement)
-- **Branchement :** téléphone relié en USB-C → HDMI, et le téléphone tenu en paysage.
+- **Branchement :** ordinateur portable en HDMI (le plus fiable), télé connectée (navigateur), ou téléphone compatible sortie vidéo USB-C (iPhone 15+, Galaxy S, Pixel 8+ ; pas les Redmi / Galaxy A), tenu en paysage.
 - **Choix des écrans :**
   - en direct ;
   - poules ;

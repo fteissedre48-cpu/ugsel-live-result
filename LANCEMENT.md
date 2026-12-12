@@ -70,7 +70,7 @@ Avec un téléphone **prof**, un téléphone **élève 1** et un téléphone **�
 8. **Sans prof** : verrouiller le téléphone prof. Un élève envoie un score → le score apparaît quand même dans le direct sur l'autre téléphone élève (moins de 30 s).
 9. **Prof** : rallumer → l'alerte des scores reçus apparaît.
 10. Fiche statistiques foot : vérifier carton jaune / carton rouge.
-11. Écran géant (📽) si un câble USB-C → HDMI est disponible.
+11. Écran géant (📽) : depuis un ordinateur en HDMI ou une télé connectée (la plupart des téléphones, dont les Redmi, ne sortent pas l’image en USB-C).
 
 Note ce qui coince (capture d'écran si possible) et on corrige.
 
