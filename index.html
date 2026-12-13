@@ -4642,6 +4642,10 @@ const stTok = () => { const a=new Uint8Array(12); crypto.getRandomValues(a); ret
 const stBase = () => String((CONFIG.firebase||{}).databaseURL||'').replace(/\/+$/,'');
 const stLocal = () => { try { return JSON.parse(lsGet('rv_st')||'{}'); } catch(e){ return {}; } };
 const stLocalSet = o => lsSet('rv_st', JSON.stringify(o));
+async function stRevokeComps(ids){ // clôture : les QR codes de stats ne donnent plus accès (les fiches restent pour les enseignants)
+  if (!(Store.mode==='demo' || (Store.mode==='online' && Store.teacher))) return;
+  for (const id of ids){ const c=Store.comps[id]; if (!c || !c.matches) continue;
+    for (const m of c.matches){ const sid=stSid(id, m.id); try { const t=await ST_IO.key(sid, false); if (t) await ST_IO.rotate(sid, t); } catch(e){} } } }
 const ST_IO = { // trois façons d'écrire : démo (cet appareil), enseignant connecté (SDK), élève (REST + jeton)
   rest(){ return Store.mode!=='demo' && !(Store.mode==='online' && Store.teacher); },
   async key(sid, make){ // enseignant : jeton du match (créé au besoin)
@@ -4786,7 +4790,7 @@ function stRedraw(){ if (STX && !STX.qr && !STX.act && stView()!=='setup') stDra
 function stDraw(){
   if (!STX) return; STX.qr=false; const prof=STX.role==='prof', V=stView(), sh=$('#sheet'), keep=STX.lastV===V && sh ? sh.scrollTop : 0;
   const body = V==='home' ? stHome() : V==='dead' ? '' : V==='setup' ? stSetup() : V==='sheet' ? stSheet() : stEntry();
-  const tabs = V!=='home' && V!=='dead' && STX.cfg.ok ? `<span class="sttabs"><button class="${V==='in'?'on':''}" onclick="A.stTab('in')">Saisie</button><button class="${V==='sheet'?'on':''}" onclick="A.stTab('sheet')">Bilan</button><button class="${V==='setup'?'on':''}" onclick="A.stTab('setup')" aria-label="Maillots et numéros">👕</button>${prof?`<button onclick="A.stQR()" aria-label="QR code pour un autre téléphone">📲</button>`:''}</span>` : '';
+  const tabs = V!=='home' && V!=='dead' && STX.cfg.ok ? `<span class="sttabs"><button class="${V==='in'?'on':''}" onclick="A.stTab('in')">Saisie</button>${prof?`<button class="${V==='sheet'?'on':''}" onclick="A.stTab('sheet')">Bilan</button>`:''}<button class="${V==='setup'?'on':''}" onclick="A.stTab('setup')" aria-label="Maillots et numéros">👕</button>${prof?`<button onclick="A.stQR()" aria-label="QR code pour un autre téléphone">📲</button>`:''}</span>` : '';
   openModal(`<div class="stx"><div class="bgh">${prof?`<button onclick="${V==='home'?'A.stClose()':'A.stTab(\'home\')'}">‹ Retour</button>`:`<span class="bgm">📊 ${esc(STX.cfg.title||'Statistiques')}</span>`}${tabs}</div>
     ${STX.err?`<div class="warn">${esc(STX.err)}</div>`:''}${body}</div>`, true);
   STX.lastV=V; if (keep) $('#sheet').scrollTop=keep; }
@@ -4825,7 +4829,7 @@ const stOps = {
     STX.timer=setInterval(()=>{ if (!document.hidden){ stFlush(); stSync(); } }, 4000);
     stDraw(); },
   stClose(){ if (!STX) return; const {cid,mid}=STX; if (STX.ref) STX.ref.off(); clearInterval(STX.timer); STX=null; closeModal(); if (cid) A.openMatch(cid, mid, true); },
-  stTab(t){ STX.tab=t; STX.act=null; STX.edit=null; stDraw(); },
+  stTab(t){ if (t==='sheet' && STX.role!=='prof') t='in'; STX.tab=t; STX.act=null; STX.edit=null; stDraw(); },
   stHere(){ STX.tab='in'; stDraw(); },                                   // saisie sur ce téléphone (réglages d'abord si besoin)
   async stAway(){ if (!STX.cfg.ok) await stSave(true); A.stQR(); },     // autre téléphone : il fera les réglages lui-même
   stEdit(s){ STX.edit = STX.edit===s ? null : s; stDraw(); if (STX.act) $('#sheet').scrollTop=0; },
@@ -6936,7 +6940,7 @@ const A = {
   closeComp(id){ const c=Store.comps[id]; if (!c) return;
     openModal(`<h3>🏁 Clôturer la journée ?</h3><div class="meta">${esc(compTitle(c))}<br>Les résultats deviennent définitifs (lecture seule pour tous). Vous pourrez corriger ensuite avec le code enseignant.</div>
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn ok" onclick="A.closeCompGo('${id}')">🏁 Clôturer</button></div>`); },
-  async closeCompGo(id){ closeModal(); await Store.update(id, c=>{ c.closed=true; c.closedAt=Date.now(); }); delete UNLOCK[id]; toast('Journée clôturée · résultats définitifs'); render(true); setTimeout(()=>A.socAsk(id), 400); },
+  async closeCompGo(id){ closeModal(); await Store.update(id, c=>{ c.closed=true; c.closedAt=Date.now(); }); delete UNLOCK[id]; toast('Journée clôturée · résultats définitifs'); render(true); stRevokeComps([id]); setTimeout(()=>A.socAsk(id), 400); },
   unlockComp(id){ A.pin('Corriger une journée clôturée', 'Saisissez le code enseignant pour modifier les résultats sur cet appareil.', ()=>{ closeModal(); UNLOCK[id]=true; toast('Correction autorisée'); render(true); }, '✏️ Corriger'); },
   relockComp(id){ delete UNLOCK[id]; toast('Reverrouillé'); render(true); },
   reopenComp(id){ A.pin('Rouvrir cette journée ?', 'Les résultats redeviennent modifiables pour tous les enseignants.', async ()=>{ closeModal(); await Store.update(id, c=>{ c.closed=false; }); delete UNLOCK[id]; toast('Journée rouverte'); render(true); }, '↩️ Rouvrir'); },
@@ -6945,7 +6949,7 @@ const A = {
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn ok" onclick="A.closeDayGo()">🏁 Clôturer</button></div>`); },
   async closeDayGo(){ const d=A._cd, id=jId(d); closeModal();
     if (Store.comps[id]) await Store.update(id, c=>{ c.closed=true; c.at=Date.now(); }); else await Store.create({id, kind:'jour', date:d, closed:true, at:Date.now()});
-    delete UNLOCK[d]; toast('Journée clôturée'); render(true); setTimeout(()=>A.socAsk(id), 400); },
+    delete UNLOCK[d]; toast('Journée clôturée'); render(true); stRevokeComps(Object.keys(Store.comps).filter(k=>Store.comps[k].date===d)); setTimeout(()=>A.socAsk(id), 400); },
   unlockDay(d){ A.pin('Corriger une journée clôturée', 'Saisissez le code enseignant pour modifier les résultats sur cet appareil.', ()=>{ closeModal(); UNLOCK[d]=true; toast('Correction autorisée'); render(true); }, '✏️ Corriger'); },
   relock(d){ delete UNLOCK[d]; toast('Journée reverrouillée'); render(true); },
   reopenDay(d){ A.pin('Rouvrir la journée ?', 'Les résultats redeviennent modifiables pour tous les enseignants.', async ()=>{ closeModal(); await Store.update(jId(d), c=>{ c.closed=false; }); delete UNLOCK[d]; toast('Journée rouverte'); render(true); }, '↩️ Rouvrir'); },

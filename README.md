@@ -79,6 +79,9 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
   - les fautes d'équipe sont comptées par mi-temps ;
   - le seuil avant penalty se règle de 1 à 15 (5 par défaut) ;
   - une alerte prévient à la faute qui précède le penalty.
+- **Confidentialité (noms d'élèves) :** les fiches ne sont visibles que par les enseignants (règles Firebase).
+  - L'élève qui a flashé le QR code d'un match voit seulement l'écran de saisie de ce match : pas d'onglet « Bilan », pas d'export.
+  - À la clôture (d'une compétition ou de la journée), les QR codes de stats sont désactivés automatiquement. Les fiches restent consultables par les enseignants.
 
 ### Saisie du score
 - **Enseignant** : sur chaque match à jouer, un petit repère bleu **« ✏️ saisir le score »** sur la ligne du haut, entre « Poule A » et « Terrain 1 » (même repère côté élèves sur la page du QR code).
