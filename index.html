@@ -3803,7 +3803,7 @@ function ensuiteRow(d){
   const dt=D12(d), j=journee(d), its=dayItems(d), lbl=`${dt.getDate()} ${dt.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')}`;
   if (!its.length) return `<a class="eu off" href="#/j/${d}"><b>${esc(lbl)}</b><span class="eut">${j.off?'🏖 '+esc(j.off):rienTxt()}</span></a>`;
   const live=its.some(o=>!o.c && itState(d,o.it,o.i)==='live');
-  return `<a class="eu" href="#/j/${d}"><b>${esc(lbl)}</b>${mvTo(d)?'<span class="chip mvc">report</span>':''}<span class="eui">${its.slice(0,4).map(o=>itIco(o.it)).join(' ')}</span><span class="eut">${esc(its.map(o=>o.it.l+(o.it.cats&&o.it.cats.length&&!o.it.cats.includes('TC')?' '+o.it.cats.join('·'):'')).join(' · '))}</span>${live?'<span class="chip lv">●</span>':''}</a>`;
+  return `<a class="eu" href="#/j/${d}"><b>${esc(lbl)}</b>${mvTo(d)?'<span class="chip mvc">report</span>':''}<span class="eui">${[...new Set(its.map(o=>itIco(o.it)))].slice(0,4).join(' ')}</span><span class="eut">${esc(its.map(o=>o.it.l+(o.it.cats&&o.it.cats.length&&!o.it.cats.includes('TC')?' '+o.it.cats.join('·'):'')).join(' · '))}</span>${live?'<span class="chip lv">●</span>':''}</a>`;
 }
 function viewHome(sel){
   const t=todayISO(), dates=allDates(), next=sel||nextDay();
