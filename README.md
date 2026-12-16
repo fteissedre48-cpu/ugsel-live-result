@@ -49,6 +49,15 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 - **Nom de l'enseignant :** il est demandé une seule fois par téléphone. Chaque résultat est ensuite signé (✍️ nom, ✏️ corrigé par).
 - **« 📋 Qui a saisi quoi ? »** sur la page du jour : récapitulatif par personne, corrections comprises.
 
+### Comptes enseignants (un code personnel) — nouveau
+- **Connexion** : choisir son nom dans la liste + **code à 4 chiffres** choisi par l'enseignant (les codes trop simples, 1234, 0000…, sont refusés). Firebase exige 6 caractères : l'appli complète le code en coulisse.
+- **Première connexion** : code d'activation à 6 chiffres donné par l'administrateur, puis choix du code. Évite qu'un autre « prenne » un nom.
+- **👥 Gérer les enseignants** (administrateurs) : ajouter, nouveau code (code oublié), retirer, rendre administrateur.
+- **Signature** : les saisies et corrections portent automatiquement le nom du compte connecté (plus de nom tapé à la main).
+- **📜 Journal** (jour › « Qui a saisi quoi ? ») : chaque modification de score, correction, suppression, clôture, avec le nom du compte vérifié par Firebase et l'heure du serveur. Personne ne peut écrire au nom d'un autre ni modifier une ligne. Les points marqués en direct ne sont pas journalisés un par un, seulement le résultat.
+- **Transition** : le mot de passe commun reste accepté (« Compte commun » dans le journal) jusqu'à ce qu'on le retire des règles.
+- Choix assumé (16/12/2026) : 4 chiffres plutôt que 6, risque accepté (10 000 combinaisons, Firebase freine les essais répétés).
+
 ### Établissements
 - Les noms sont affichés en gras, en bleu, avec 🏫, sur trois écrans : le nombre d'équipes, le récapitulatif et les inscriptions individuelles.
 - Abréviations validées : Collège SC St Chély, Collège SP Mende, Collège ND Marvejols, Collège SPSP Langogne, Collège Ste M Meyrueis, Lycée SC St Chély, Lycée ND Mende, Lycée SPSP Langogne, Lycée Saint-Jo Marvejols, Lycée TN Marvejols.

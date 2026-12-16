@@ -27,30 +27,36 @@
      {
        "rules": {
          "comps": { ".read": true, ".indexOn": ["date"],
-                    ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
-         "files": { ".read": true, ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
-         "meta":  { ".read": true, ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
-         "statkeys": { ".read":  "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
-                       ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
-         "stats": { ".read":  "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
-                    ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
+                    ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)" },
+         "files": { ".read": true, ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)" },
+         "meta":  { ".read": true, ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)" },
+         "statkeys": { ".read":  "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)",
+                       ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)" },
+         "stats": { ".read":  "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)",
+                    ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)",
            "$m": { "$k": { ".read":  "root.child('statkeys').child($m).val() === $k",
                            ".write": "root.child('statkeys').child($m).val() === $k",
              "ev": { "$e": { ".validate": "newData.hasChildren(['a','s','n','t']) && newData.child('a').isString() && newData.child('a').val().length < 8 && newData.child('n').isNumber()" } } } } },
-         "pkeys": { ".read":  "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
-                    ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'" },
-         "pres": { ".read":  "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
-                   ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
+         "pkeys": { ".read":  "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)",
+                    ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)" },
+         "pres": { ".read":  "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)",
+                   ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)",
            "$c": { "$p": { "$k": { ".read": "root.child('pkeys').child($c).child($p).val() === $k",
              "$m": { ".write": "root.child('pkeys').child($c).child($p).val() === $k && newData.exists() && (!data.exists() || data.child('n').val() === newData.child('n').val())",
                      ".validate": "newData.hasChildren(['a','b','t','n']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 30" } } } } },
-         "pub": { ".read": true, ".write": "auth != null && auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com'",
+         "profs": { ".read": true, ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || (root.child('profs').child(auth.uid).child('on').val() === true && root.child('profs').child(auth.uid).child('adm').val() === true))",
+           "$u": { ".validate": "newData.hasChildren(['n','e','on']) && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 40 && newData.child('e').isString()",
+             "act": { ".write": "auth != null && auth.uid === $u && newData.val() === false" } } },
+         "log": { ".read": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)", ".indexOn": ["j","c"],
+           "$k": { ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true) && !data.exists()",
+             ".validate": "newData.hasChildren(['u','n','t','c','j','d']) && newData.child('u').val() === auth.uid && newData.child('t').val() === now && newData.child('c').isString() && newData.child('c').val().length <= 60 && newData.child('j').isString() && newData.child('j').val().length <= 12 && newData.child('d').isString() && newData.child('d').val().length <= 400 && (newData.child('n').val() === root.child('profs').child(auth.uid).child('n').val() || (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' && newData.child('n').val() === 'Compte commun')) && (!newData.child('w').exists() || (newData.child('w').isString() && newData.child('w').val().length <= 40))" } },
+         "pub": { ".read": true, ".write": "auth != null && (auth.token.email === 'enseignants@ugsel-live-result.firebaseapp.com' || root.child('profs').child(auth.uid).child('on').val() === true)",
            "$c": { "$m": { ".write": "newData.exists() && newData.child('p').isString() && root.child('pkeys').child($c).child(newData.child('p').val()).exists() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('n').val() === newData.child('n').val() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('a').val() === newData.child('a').val() && newData.parent().parent().parent().child('pres').child($c).child(newData.child('p').val()).child(root.child('pkeys').child($c).child(newData.child('p').val()).val()).child($m).child('b').val() === newData.child('b').val() && (!data.exists() || data.child('n').val() === newData.child('n').val())",
                            ".validate": "newData.hasChildren(['a','b','t','n','p']) && newData.child('a').isNumber() && newData.child('b').isNumber() && newData.child('t').isNumber() && newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 30 && newData.child('p').val().length <= 20" } } }
        }
      }
-     Seul le compte dont l'e-mail est écrit dans ces règles (= CONFIG.teacherEmail)
-     peut modifier. Si cet e-mail change, le changer aussi dans les règles (12 fois).
+     Accès enseignant : le compte commun (CONFIG.teacherEmail, transition) ou un compte
+     personnel listé dans profs/ (créé depuis l'appli : 👥 Gérer les enseignants).
   3. Build → Authentication → Email/Mot de passe → activer, puis
      "Ajouter un utilisateur" : ex. enseignants@votre-domaine.fr + mot de passe
      (ce mot de passe = celui que les enseignants taperont).
@@ -324,6 +330,12 @@ html.dark .stu.ts .snb{background:#3a3210;box-shadow:inset 0 0 0 2px #a07c14}.st
 .back:active{transform:scale(.97);background:#d6e2fb}
 .bk{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}.brand .bt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfadd{display:flex;gap:8px}.pfadd .in{flex:1;margin:0}.pfl{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.pfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--card,rgba(127,127,127,.08))}
+.pfr small{display:block;opacity:.7;font-size:12.5px}.pfb{display:flex;flex-wrap:wrap;gap:6px}
+.pfok{margin-top:12px;padding:12px 14px;border-radius:12px;background:#dcfce7;color:#14532d;line-height:1.4}.pfok small{display:block;opacity:.8}
+.pfc{display:inline-block;font:800 24px/1.2 ui-monospace,monospace;letter-spacing:.08em;margin:0 4px;padding:2px 8px;border-radius:8px;background:#fff}
+.logr{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2);font-size:14px;line-height:1.35}.logr b{white-space:nowrap}.logr small{opacity:.7}
 .logo{height:48px;width:auto;flex:none;display:block;background:#fff;border-radius:10px;padding:3px 6px;box-sizing:border-box}
 @media (max-width:400px){.logo{height:46px}}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;width:min(92vw,460px);box-sizing:border-box}
@@ -3032,6 +3044,75 @@ document.addEventListener('keydown', ev=>{ if (!KP || !$('#sheet .kpd')) return;
   ev.preventDefault(); });
 const isModalOpen = () => !$('#modal').classList.contains('hidden');
 
+/* ======================= COMPTES ENSEIGNANTS (un code personnel à 4 chiffres) ======================= */
+// Chaque enseignant choisit son nom dans la liste et tape son code. Premier passage : code d'activation
+// (6 chiffres, donné par l'administrateur), puis il choisit son propre code. Firebase exige 6 caractères :
+// l'appli complète le code en coulisse (PIN_PEP). Les noms sont dans la base (profs/), jamais dans le code.
+const PIN_PEP = '·ugsel-lr';
+const pinPw = c => String(c) + PIN_PEP;
+const PIN_BAD = ['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','2345','3456','4567','5678','6789','4321','9876','0123','1212','6969','1004','2026','2027'];
+const rnd6 = () => { const a=new Uint32Array(1); crypto.getRandomValues(a); return String(a[0]%1000000).padStart(6,'0'); };
+const rndId = () => { const a=new Uint8Array(8); crypto.getRandomValues(a); return [...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,12); };
+const firstN = n => { const w=String(n||'').split(' '); return w.length>1 && /^(M\.?|Mme|Mlle|Mr)$/i.test(w[0]) ? n : w[0]; };
+const PROFS = {
+  list: null,
+  demo(){ try { return JSON.parse(lsGet('rv_dprofs')||'null') || {d1:{n:'Prof Démo', e:'d1', on:true, adm:true, act:false, pin:'1234'}}; } catch(e){ return {}; } },
+  demoSet(o){ lsSet('rv_dprofs', JSON.stringify(o)); this.list=o; },
+  demoMe(){ const id=lsGet('rv_dme'); if (!id || id==='legacy') return {uid:'legacy', n:'Compte commun', adm:true, legacy:true}; const p=this.demo()[id]; return p&&p.on ? {uid:id, n:p.n, adm:!!p.adm, act:!!p.act} : null; },
+  async load(){
+    if (Store.mode==='demo') return this.list=this.demo();
+    try {
+      if (Store.mode==='online'){ const s=await firebase.database().ref('profs').once('value'); return this.list=s.val()||{}; }
+      const r=await fetch(stBase()+'/profs.json', {cache:'no-store'}); return this.list=(r.ok ? await r.json() : null)||{};
+    } catch(e){ return this.list=this.list||{}; } },
+  sorted(){ return Object.entries(this.list||{}).filter(([,p])=>p&&p.on).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')); },
+  async add(n, adm){ // administrateur : nouveau compte, renvoie le code d'activation
+    const act=rnd6();
+    if (Store.mode==='demo'){ const o=this.demo(), id='d'+rndId(); o[id]={n, e:id, on:true, adm:!!adm, act:true, code:act}; this.demoSet(o); return act; }
+    const e='p'+rndId()+'@ugsel-live-result.firebaseapp.com';
+    const app2=firebase.apps.find(a=>a.name==='adm') || firebase.initializeApp(CONFIG.firebase, 'adm');
+    let uid;
+    try { const cr=await app2.auth().createUserWithEmailAndPassword(e, pinPw(act)); uid=cr.user.uid; }
+    catch(err){ if (/admin-restricted|operation-not-allowed/.test(err.code||err.message)) throw new Error('INSCRIPTION'); throw err; }
+    finally { try { await app2.auth().signOut(); } catch(x){} }
+    await firebase.database().ref('profs/'+uid).set({n, e, on:true, adm:!!adm, act:true, at:firebase.database.ServerValue.TIMESTAMP});
+    return act; },
+  async reset(id){ const p=this.list[id]; if (!p) return; const act=await this.add(p.n, p.adm); // nouveau compte, même nom ; l'ancien ne donne plus accès
+    await this.del(id); return act; },
+  async del(id){ if (Store.mode==='demo'){ const o=this.demo(); delete o[id]; this.demoSet(o); return; } await firebase.database().ref('profs/'+id).remove(); },
+  async setAdm(id, v){ if (!id) return; if (Store.mode==='demo'){ const o=this.demo(); if (o[id]) o[id].adm=!!v; this.demoSet(o); return; } await firebase.database().ref('profs/'+id+'/adm').set(!!v); },
+  async setPin(pin){ // l'enseignant connecté choisit son code
+    if (Store.mode==='demo'){ const o=this.demo(), p=o[Store.me.uid]; p.pin=pin; p.act=false; delete p.code; this.demoSet(o); Store.me.act=false; return; }
+    await firebase.auth().currentUser.updatePassword(pinPw(pin));
+    await firebase.database().ref('profs/'+Store.me.uid+'/act').set(false); Store.me.act=false; }
+};
+// Journal des modifications : qui (compte vérifié par Firebase), quand (heure du serveur), quoi.
+const LOG = {
+  dl(){ try { return JSON.parse(lsGet('rv_dlog')||'[]'); } catch(e){ return []; } },
+  add(c, j, d){
+    if (!d || !Store.teacher || !Store.me) return;
+    const e={u:Store.me.uid, n:Store.me.n, c:String(c).slice(0,60), j:String(j||'').slice(0,12), d:String(d).slice(0,400)};
+    if (Store.me.legacy && whoName()) e.w=whoName().slice(0,40);
+    if (Store.mode==='demo'){ const L=this.dl(); L.push({...e, t:Date.now()}); lsSet('rv_dlog', JSON.stringify(L.slice(-800))); return; }
+    if (Store.mode!=='online') return;
+    try { firebase.database().ref('log').push({...e, t:firebase.database.ServerValue.TIMESTAMP}).catch(err=>console.warn('journal', err)); } catch(x){} },
+  async day(j){
+    if (Store.mode==='demo') return this.dl().filter(e=>e.j===j);
+    const s=await firebase.database().ref('log').orderByChild('j').equalTo(j).once('value'); return Object.values(s.val()||{}); }
+};
+function logDesc(b, a){ // résumé lisible d'une modification de compétition
+  if (!a || !b || !a.matches) return '';
+  const out=[], bm=Object.fromEntries((b.matches||[]).map(m=>[m.id,m])); let cp=null;
+  const nm=(m,s)=>{ try { cp=cp||compute(a); const r=cp.an.res[m.id][s]; return r.id ? cp.an.tById[r.id].name : (r.label||'?'); } catch(e){ return '?'; } };
+  const k=x=>[x.status,x.sa,x.sb,x.forfait||'',x.tb||''].join('|');
+  for (const m of a.matches){ const o=bm[m.id]||{}; if (k(o)===k(m) || m.status==='encours') continue;
+    const tag=m.phase==='poule' ? pLabel(a,m.poule) : (m.label||'Match');
+    if (m.status==='termine') out.push(`${tag} : ${nm(m,'a')} ${m.forfait?'forfait':(m.sa??0)+'–'+(m.sb??0)} ${nm(m,'b')}${o.status==='termine'?` (corrigé, avant ${o.forfait?'forfait':(o.sa??0)+'–'+(o.sb??0)})`:''}`);
+    else if (o.status==='termine') out.push(`${tag} : résultat effacé`);
+    else if (m.status==='annule' && o.status!=='annule') out.push(`${tag} : match supprimé`); }
+  if (!!a.closed!==!!b.closed) out.push(a.closed ? 'Clôture' : 'Réouverture');
+  return out.join(' · '); }
+
 /* ======================= STOCKAGE ======================= */
 const LS_KEY = 'rencontres_v2'; // v2 : départ à vide (plus de rencontres d'exemple)
 const Store = {
@@ -3055,6 +3136,7 @@ const Store = {
     this.mode = 'demo';
     this.loadLocal();
     this.teacher = lsGet('rv_prof') === '1'; // reste connecté sur cet appareil (le téléphone ferme souvent les onglets)
+    if (this.teacher){ this.me = PROFS.demoMe(); if (!this.me){ this.teacher=false; lsSet('rv_prof','0'); } }
     window.addEventListener('storage', e => { if (e.key === LS_KEY) { this.loadLocal(); this.emit(); } });
     this.ready = true; this.emit();
   },
@@ -3150,7 +3232,7 @@ const Store = {
     const db = firebase.database();
     db.goOnline();
     this.ref = db.ref('comps');
-    this.teacher = !!firebase.auth().currentUser;
+    this.teacher = !!firebase.auth().currentUser; this.loadMe(firebase.auth().currentUser);
     this._q = this.ref.orderByChild('date').startAt(this.since());
     this._q.on('value', snap => { this.comps = this.parse(snap.val()); this.ready = true; this.emit(); },
       err => toast('Lecture impossible : ' + err.message));
@@ -3160,13 +3242,20 @@ const Store = {
       this._authWatch = true;
       firebase.auth().onAuthStateChanged(u => {
         if (this.mode !== 'online') return;
-        this.teacher = !!u;
+        this.teacher = !!u; this.loadMe(u);
         if (!u) this.stopLive(); // déconnexion : on repasse en lecture périodique
         this.emit();
       });
     }
     this.emit();
   },
+  async loadMe(u){ // qui est connecté ? (compte commun ou compte personnel actif)
+    if (!u){ this.me=null; return; }
+    if (u.email === CONFIG.teacherEmail){ this.me={uid:u.uid, n:'Compte commun', adm:true, legacy:true}; this.emit(); return; }
+    try { await this.loadSDK(['database']); const v=(await firebase.database().ref('profs/'+u.uid).once('value')).val();
+      if (!v || !v.on){ this.me=null; toast('Ce compte enseignant n’est plus actif'); await firebase.auth().signOut(); return; }
+      this.me={uid:u.uid, n:v.n, adm:!!v.adm, act:!!v.act}; this.emit(); if (v.act) setTimeout(()=>A.pinAsk(), 300);
+    } catch(e){ console.warn(e); } },
   stopLive(){
     if (this._q) this._q.off(); if (this._conn) this._conn.off();
     try { firebase.database().goOffline(); } catch(e) {}
@@ -3187,13 +3276,14 @@ const Store = {
   update(id, fn){
     if (this.mode === 'demo') {
       this.loadLocal(); const c = this.comps[id]; if (!c) return Promise.resolve();
-      fn(c); c.updated = Date.now(); this.saveLocal(); this.emit(); return Promise.resolve();
+      const b0 = JSON.parse(JSON.stringify(c)); fn(c); c.updated = Date.now(); this.saveLocal(); this.emit(); LOG.add(id, c.date, logDesc(b0, c)); return Promise.resolve();
     }
     if (this.mode !== 'online') return this.readOnly();
+    let b0=null, a0=null;
     return this.ref.child(id).transaction(cur => {
       if (cur === null) return null;
-      const c = JSON.parse(cur.json); fn(c); c.updated = Date.now(); return this.pack(c);
-    }).then(r => { this.bump(); return r; }).catch(e => toast('Échec de l’enregistrement : ' + e.message));
+      const c = JSON.parse(cur.json); b0 = JSON.parse(cur.json); fn(c); c.updated = Date.now(); a0 = c; return this.pack(c);
+    }).then(r => { this.bump(); if (r && r.committed && a0) LOG.add(id, a0.date, logDesc(b0, a0)); return r; }).catch(e => toast('Échec de l’enregistrement : ' + e.message));
   },
   put(c){
     c.updated = Date.now();
@@ -3205,21 +3295,24 @@ const Store = {
     if (/^f_/.test(id)) fData.del(id);
     if (this.mode === 'demo') { this.loadLocal(); delete this.comps[id]; this.saveLocal(); this.emit(); return Promise.resolve(); }
     if (this.mode !== 'online') return this.readOnly();
-    return this.ref.child(id).remove().then(() => this.bump());
+    const c0=this.comps[id]; return this.ref.child(id).remove().then(() => { this.bump(); if (c0 && c0.matches) LOG.add(id, c0.date, 'Compétition supprimée'); });
   },
-  async login(pw){
+  async login(pw, pid){ // pid : compte personnel (sinon : mot de passe commun, transition)
     if (this.mode === 'demo') {
-      if (pw !== CONFIG.demoPin) throw new Error('Code incorrect');
-      this.teacher = true; lsSet('rv_prof','1');
+      if (pid){ const p=PROFS.demo()[pid]; if (!p || !p.on || String(pw)!==String(p.act ? p.code : p.pin)) throw new Error('Code incorrect'); lsSet('rv_dme', pid); }
+      else { if (pw !== CONFIG.demoPin) throw new Error('Code incorrect'); lsSet('rv_dme', 'legacy'); }
+      this.teacher = true; lsSet('rv_prof','1'); this.me = PROFS.demoMe();
       this.emit(); return;
     }
     await this.loadSDK(['auth']);
-    await firebase.auth().signInWithEmailAndPassword(CONFIG.teacherEmail, pw);
+    if (pid){ const p=(PROFS.list||{})[pid]; if (!p) throw new Error('Inconnu'); await firebase.auth().signInWithEmailAndPassword(p.e, pinPw(pw)); }
+    else await firebase.auth().signInWithEmailAndPassword(CONFIG.teacherEmail, pw);
     if (this.mode !== 'online') await this.startLive(); // vue élève → temps réel
     else { this.teacher = true; this.emit(); }
   },
   async logout(){
-    if (this.mode === 'demo') { this.teacher = false; lsSet('rv_prof','0'); this.emit(); return; }
+    this.me = null;
+    if (this.mode === 'demo') { this.teacher = false; lsSet('rv_prof','0'); lsSet('rv_dme',''); this.emit(); return; }
     await firebase.auth().signOut();
   }
 };
@@ -3644,7 +3737,7 @@ function renderHeader(){ requestAnimationFrame(()=>{ const t=document.querySelec
     `<a href="#/live" class="${r.v==='live'?'on':''} ${nw.n?'lvnew':''}"><b>🔴</b>Live/Result${nw.n?`<em class="nwb">+${nw.n}</em>`:liveCount()?`<em>${liveCount()}</em>`:''}</a>`,
     `<a href="#/class" class="${r.v==='class'?'on':''}"><b>🏆</b>Classements</a>`,
     eleveView() ? '' : `<a href="#/qr" class="${r.v==='qr'?'on':''}"><b>📱</b>QR</a>`,
-    ens ? (Store.teacher ? `<button class="on2" onclick="A.logout()"><b>✅</b>Enseignant</button>` : `<button onclick="A.login()"><b>🔒</b>Enseignant</button>`) : ''].join('');
+    ens ? (Store.teacher ? `<button class="on2" onclick="A.acct()"><b>✅</b>${esc(Store.me&&!Store.me.legacy?firstN(Store.me.n):'Enseignant')}</button>` : `<button onclick="A.login()"><b>🔒</b>Enseignant</button>`) : ''].join('');
 }
 const itCol = it => (SPORTS[it.sp]||{}).c || hlOf(it).fg;
 const liveCount = () => Object.values(Store.comps).filter(c=>(c.kind==='match'||c.kind==='perf') && dd(c.date)===todayISO() && compute(c).state==='encours').length;
@@ -5393,7 +5486,7 @@ document.addEventListener('keydown', e=>{ if (!TV) return; if (e.key==='Escape')
 
 /* ======================= QUI A SAISI QUOI (nom de l'enseignant sur chaque résultat) ======================= */
 // Chaque téléphone enseignant garde « Prénom Nom » (rv_who). Il signe les résultats qu'il enregistre ou corrige.
-const whoName = () => (lsGet('rv_who')||'').trim();
+const whoName = () => (Store.me && !Store.me.legacy) ? Store.me.n : (lsGet('rv_who')||'').trim();
 let WHO_LATER=false;
 function whoAsk(){
   const cur=whoName(), [pr, ...no]=cur.split(' ');
@@ -5405,7 +5498,7 @@ function whoAsk(){
     <button class="btn ok full" style="margin-top:12px" onclick="A.whoSave()">✔ Enregistrer</button>
     ${cur?'':`<button class="btn s full" style="margin-top:8px" onclick="A.whoLater()">Plus tard</button>`}</div>`, true);
   setTimeout(()=>{ const i=$('#who_p'); if (i && !i.value) i.focus(); }, 80); }
-setInterval(()=>{ try { if (Store.teacher && Store.ready && !whoName() && !WHO_LATER && !isModalOpen() && !(typeof TV!=='undefined' && TV)) whoAsk(); } catch(e){} }, 1500);
+setInterval(()=>{ try { if (Store.teacher && Store.ready && Store.me && Store.me.legacy && !whoName() && !WHO_LATER && !isModalOpen() && !(typeof TV!=='undefined' && TV)) whoAsk(); } catch(e){} }, 1500);
 const whoLbl = (by, src) => by ? (src==='px' ? `${by} · élève (QR)` : by) : 'Non signé';
 function whoRows(d){ // tout ce qui a été saisi ce jour-là, par personne
   const G={}, add=(k, it)=>{ (G[k]=G[k]||{n:0, f:0, it:[]}); G[k].it.push(it); if (it.fix) G[k].f++; else G[k].n++; };
@@ -5433,11 +5526,22 @@ const whoOps = {
     const hm=at=>at?new Date(at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
     openModal(`<div class="stx whor"><div class="bgh"><button onclick="closeModal()">‹ Retour</button><span class="bgm">📋 Qui a saisi quoi ?</span></div>
       <div class="bgt" style="text-align:left">${esc(longDate(d))}</div>
-      <div class="meta">${tot} résultat${tot>1?'s':''} saisi${tot>1?'s':''} · ce téléphone : <b>${esc(me||'sans nom')}</b> <button class="lnk" onclick="A.whoEdit()">✏️ ${me?'changer':'indiquer mon nom'}</button></div>
+      <div class="meta">${tot} résultat${tot>1?'s':''} saisi${tot>1?'s':''} · ${Store.me&&!Store.me.legacy?`connecté : <b>${esc(me)}</b>`:`ce téléphone : <b>${esc(me||'sans nom')}</b> <button class="lnk" onclick="A.whoEdit()">✏️ ${me?'changer':'indiquer mon nom'}</button>`}</div>
+      <button class="btn s full" style="margin:8px 0" onclick="A.logDay('${d}')">📜 Journal des modifications (nom vérifié, heure exacte)</button>
       ${G.length?G.map(([k,g])=>`<details class="whog ${k==='Non signé'?'ns':''}"><summary><b>${/élève/.test(k)?'📲':k==='Non signé'?'❔':'✍️'} ${esc(k)}</b><span>${g.n} résultat${g.n>1?'s':''}${g.f?` · <i>${g.f} correction${g.f>1?'s':''}</i>`:''}</span></summary>
         ${g.it.sort((a,b)=>b.at-a.at).map(x=>`<div class="whoi ${x.fix?'fx':''}"><small>${esc(x.ct)}${x.tag?' · '+esc(x.tag):''}${x.at?' · '+hm(x.at):''}</small><div>${x.fix?'✏️ ':''}${esc(x.txt)}${x.fix?` <small>(${x.from==='Non signé'?'résultat d’origine non signé':'saisi par '+esc(x.from)})</small>`:''}</div></div>`).join('')}</details>`).join('')
         :'<div class="empty">Aucun résultat saisi ce jour-là.</div>'}
-      ${G.some(([k])=>k==='Non signé')?'<div class="hint">« Non signé » : résultats saisis avant cette mise à jour, ou depuis un téléphone sans nom.</div>':''}</div>`, true); }
+      ${G.some(([k])=>k==='Non signé')?'<div class="hint">« Non signé » : résultats saisis avant cette mise à jour, ou depuis un téléphone sans nom.</div>':''}</div>`, true); },
+  async logDay(d){
+    openModal(`<div class="stx"><div class="bgh"><button onclick="A.whoRecap('${d}')">‹ Retour</button><span class="bgm">📜 Journal</span></div><div class="meta">Chargement…</div></div>`, true);
+    let L=[]; try { L=await LOG.day(d); } catch(e){ console.warn(e); }
+    L.sort((x,y)=>y.t-x.t);
+    const ct=c=>{ const x=Store.comps[c]; try { return x && x.sport ? compTitle(x) : ''; } catch(e){ return ''; } };
+    const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    openModal(`<div class="stx"><div class="bgh"><button onclick="A.whoRecap('${d}')">‹ Retour</button><span class="bgm">📜 Journal</span></div>
+      <div class="bgt" style="text-align:left">${esc(longDate(d))}</div>
+      <div class="hint" style="margin:4px 0 8px">Chaque ligne est enregistrée par la base avec le compte réellement connecté et l’heure du serveur : elle ne peut être ni modifiée ni signée au nom d’un autre.</div>
+      ${L.length?L.map(e=>`<div class="logr"><b>${hm(e.t)} · ${esc(e.n)}${e.w?` <small>(${esc(e.w)})</small>`:''}</b><br>${ct(e.c)?`<small>${esc(ct(e.c))}</small> · `:''}${esc(e.d)}</div>`).join(''):'<div class="empty">Rien dans le journal pour ce jour.</div>'}</div>`, true); }
 };
 
 /* ======================= CALENDRIERS DES SAISONS (import Excel) =======================
@@ -6629,17 +6733,71 @@ const A = {
     setTimeout(()=>{ if (el.dataset.armed){ delete el.dataset.armed; el.textContent=old; } }, 3500);
   },
 
-  login(){
-    openModal(`<h3>🔒 Espace enseignant</h3><div class="meta">${Store.mode==='demo'?'Mode démo : code '+esc(CONFIG.demoPin):'Mot de passe enseignants'}</div>
-      <input class="in" type="password" id="pw" style="margin-top:10px" onkeydown="if(event.key==='Enter')A.doLogin()" autofocus>
+  async login(){
+    openModal(`<h3>🔒 Espace enseignant</h3><div class="meta">Chargement…</div>`);
+    await PROFS.load(); const L=PROFS.sorted(), last=lsGet('rv_lastp')||'';
+    const opts=L.map(([id,p])=>`<option value="${esc(id)}" ${id===last?'selected':''}>${esc(p.n)}</option>`).join('');
+    openModal(`<h3>🔒 Espace enseignant</h3>
+      ${L.length?`<label class="f" for="lp">Votre nom</label><select class="in" id="lp" onchange="A.lpSync()"><option value="">— Choisir —</option>${opts}<option value="__c">Mot de passe commun (ancien)</option></select>`:`<input type="hidden" id="lp" value="__c">`}
+      <label class="f" for="pw" id="pwl">${L.length?'Votre code':'Mot de passe enseignants'}</label>
+      <input class="in" type="password" id="pw" autocomplete="current-password" onkeydown="if(event.key==='Enter')A.doLogin()">
+      <div class="hint" id="pwh" style="margin-top:6px">${Store.mode==='demo'?`Démo : « Prof Démo », code 1234 · mot de passe commun : ${esc(CONFIG.demoPin)}`:(L.length?'Première connexion : tapez le code d’activation à 6 chiffres reçu, puis choisissez votre code.':'')}</div>
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn" onclick="A.doLogin()">Se connecter</button></div>`);
-    setTimeout(()=>$('#pw')&&$('#pw').focus(),50);
+    A.lpSync(); setTimeout(()=>{ const s=$('#lp'); (s && s.tagName==='SELECT' && !s.value ? s : $('#pw')).focus(); },50);
   },
+  lpSync(){ const v=($('#lp')||{}).value, pw=$('#pw'); if (!pw) return; const pin=v && v!=='__c';
+    pw.setAttribute('inputmode', pin?'numeric':'text'); pw.maxLength = pin ? 6 : 100; if ($('#pwl') && $('#lp').tagName==='SELECT') $('#pwl').textContent = v==='__c' ? 'Mot de passe commun' : 'Votre code'; },
   async doLogin(){
-    try { await Store.login($('#pw').value); lsSet('rv_profdevice','1'); closeModal(); toast('Connecté'); render(true); }
-    catch(e){ console.warn(e); toast('Connexion refusée'); }
+    const v=($('#lp')||{}).value||'', pw=$('#pw').value.trim();
+    if (!v) return toast('Choisissez votre nom');
+    if (!pw) return toast('Tapez votre code');
+    try { await Store.login(pw, v==='__c'?null:v); lsSet('rv_profdevice','1'); if (v!=='__c') lsSet('rv_lastp', v); closeModal(); toast(Store.me&&!Store.me.legacy?`Bonjour ${firstN(Store.me.n)}`:'Connecté'); render(true);
+      if (Store.mode==='demo' && Store.me && Store.me.act) setTimeout(()=>A.pinAsk(), 300); }
+    catch(e){ console.warn(e); toast(/too-many/.test(e.code||'')?'Trop d’essais : patientez quelques minutes':'Code incorrect'); }
   },
-  async logout(){ await Store.logout(); toast('Déconnecté'); render(true); },
+  async logout(){ closeModal(); await Store.logout(); toast('Déconnecté'); render(true); },
+  acct(){ const me=Store.me||{n:'Enseignant'};
+    openModal(`<h3>✅ ${esc(me.legacy?'Compte commun':me.n)}</h3><div class="meta">${me.legacy?'Connexion avec le mot de passe commun (transition).':'Vos saisies et corrections sont enregistrées à votre nom.'}</div>
+      <div class="btns" style="flex-direction:column;align-items:stretch">
+        ${me.legacy?'':`<button class="btn s" onclick="A.pinAsk(true)">🔑 Changer mon code</button>`}
+        ${me.adm?`<button class="btn s" onclick="A.profsAdm()">👥 Gérer les enseignants</button>`:''}
+        <button class="btn" onclick="A.logout()">Se déconnecter</button>
+        <button class="btn s" onclick="closeModal()">Fermer</button></div>`); },
+  pinAsk(chg){ if (!Store.me || Store.me.legacy) return;
+    openModal(`<h3>🔑 ${chg?'Changer mon code':'Choisissez votre code'}</h3>
+      <div class="meta">${chg?'':'Bienvenue '+esc(firstN(Store.me.n))+' ! '}4 chiffres, que vous retiendrez. Il sert à vous connecter et signe vos saisies.</div>
+      <label class="f" for="pn1">Nouveau code</label><input class="in" id="pn1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password">
+      <label class="f" for="pn2">Encore une fois</label><input class="in" id="pn2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" onkeydown="if(event.key==='Enter')A.pinSave()">
+      <div class="btns">${chg?'<button class="btn s" onclick="closeModal()">Annuler</button>':''}<button class="btn ok" onclick="A.pinSave()">✔ Enregistrer</button></div>`);
+    setTimeout(()=>$('#pn1')&&$('#pn1').focus(),60); },
+  async pinSave(){ const a=$('#pn1').value.trim(), b=$('#pn2').value.trim();
+    if (!/^\d{4}$/.test(a)) return toast('4 chiffres, s’il vous plaît');
+    if (a!==b) return toast('Les deux codes sont différents');
+    if (PIN_BAD.includes(a)) return toast('Code trop facile à deviner : choisissez-en un autre');
+    try { await PROFS.setPin(a); closeModal(); toast('✔ Code enregistré'); render(true); }
+    catch(e){ console.warn(e); toast(/recent-login/.test(e.code||'')?'Reconnectez-vous puis recommencez':'Échec : '+(e.message||e)); } },
+  async profsAdm(){ if (!Store.me || !Store.me.adm) return;
+    await PROFS.load(); const L=Object.entries(PROFS.list||{}).filter(([,p])=>p).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr'));
+    const row=([id,p])=>`<div class="pfr"><div><b>${esc(p.n)}</b><small>${p.act?'⏳ en attente d’activation':'✔ actif'}${p.adm?' · administrateur':''}${id===Store.me.uid?' · vous':''}</small></div>
+      <div class="pfb"><button class="btn sm s" onclick="A.arm(this,'profReset','${esc(id)}')" title="Code oublié">🔁 Nouveau code</button>
+      ${id===Store.me.uid?'':`<button class="btn sm s" onclick="A.profAdm('${esc(id)}',${p.adm?0:1})">${p.adm?'Retirer admin':'Rendre admin'}</button><button class="btn sm s" onclick="A.arm(this,'profDel','${esc(id)}')">🗑 Retirer</button>`}</div></div>`;
+    openModal(`<div class="stx"><div class="bgh"><button onclick="closeModal()">‹ Retour</button><span class="bgm">👥 Enseignants</span></div>
+      <div class="hint" style="margin:6px 0 10px">Ajoutez un collègue : l’appli donne un <b>code d’activation</b> (6 chiffres) à lui transmettre. À sa première connexion, il choisit son nom, tape ce code, puis choisit son propre code à 4 chiffres.</div>
+      <div class="pfadd"><input class="in" id="pfn" maxlength="40" placeholder="Prénom Nom (ou M. Martin)" autocapitalize="words" onkeydown="if(event.key==='Enter')A.profAdd()"><button class="btn ok" onclick="A.profAdd()">＋ Ajouter</button></div>
+      <div id="pfact"></div>
+      <div class="pfl">${L.length?L.map(row).join(''):'<div class="hint">Aucun compte personnel pour l’instant.</div>'}</div></div>`, true); },
+  pfShow(n, act){ const h=`<div class="pfok">Code d’activation de <b>${esc(n)}</b> : <span class="pfc">${act.slice(0,3)} ${act.slice(3)}</span><small>À lui transmettre (SMS, de vive voix). Il ne sert qu’une fois.</small></div>`;
+    A.profsAdm().then(()=>{ const z=$('#pfact'); if (z) z.innerHTML=h; }); },
+  async profAdd(){ const n=($('#pfn').value||'').trim().replace(/\s+/g,' ');
+    if (n.length<2) return toast('Tapez le nom du collègue');
+    if (PROFS.sorted().some(([,p])=>p.n.toLowerCase()===n.toLowerCase())) return toast('Ce nom existe déjà');
+    try { toast('Création…'); const act=await PROFS.add(n); A.pfShow(n, act); }
+    catch(e){ console.warn(e); toast(e.message==='INSCRIPTION'?'Firebase refuse la création : activez l’inscription (voir LANCEMENT.md)':'Échec : '+(e.message||e)); } },
+  async profReset(id){ const p=(PROFS.list||{})[id]; if (!p) return;
+    try { const act=await PROFS.reset(id); if (id===Store.me.uid){ toast('Nouveau code créé : reconnectez-vous avec le code d’activation'); await Store.logout(); closeModal(); render(true); return; } A.pfShow(p.n, act); }
+    catch(e){ console.warn(e); toast(e.message==='INSCRIPTION'?'Firebase refuse la création : activez l’inscription (voir LANCEMENT.md)':'Échec : '+(e.message||e)); } },
+  async profDel(id){ try { await PROFS.del(id); toast('Compte retiré'); A.profsAdm(); } catch(e){ toast('Échec : '+(e.message||e)); } },
+  async profAdm(id, v){ try { await PROFS.setAdm(id, !!v); A.profsAdm(); } catch(e){ toast('Échec : '+(e.message||e)); } },
 
   /* --- match --- */
   openMatch(cid, mid, fix){

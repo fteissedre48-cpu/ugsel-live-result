@@ -11,7 +11,7 @@ Il faut deux choses :
 ## Étape 1 · Créer la base Firebase (15 min)
 
 > **État au 11/12/2026 :** projet `ugsel-live-result` créé, configuration déjà dans `index.html`, compte enseignants : `enseignants@ugsel-live-result.firebaseapp.com`.
-> **Reste à vérifier :** ce compte existe bien dans Authentication → Utilisateurs, l'inscription est désactivée (point 5), et **les règles de `database.rules.json` sont collées** (point 6, copier-coller tel quel).
+> **Reste à vérifier :** ce compte existe bien dans Authentication → Utilisateurs, l'inscription est activée (point 5, pour les comptes personnels), et **les règles de `database.rules.json` sont collées** (point 6, copier-coller tel quel).
 > GitHub Pages : **actif**, chaque envoi sur `main` est publié automatiquement.
 
 1. Va sur https://console.firebase.google.com et connecte-toi avec un compte Google, de préférence celui de l'UGSEL plutôt qu'un compte perso.
@@ -22,9 +22,9 @@ Il faut deux choses :
 4. Menu de gauche → **Authentication** → **Commencer** → **E-mail/Mot de passe** → activer (seulement la 1re ligne) → Enregistrer.
 5. Toujours dans Authentication :
    - onglet **Utilisateurs** → **Ajouter un utilisateur** : l'adresse **`enseignants@ugsel-live-result.firebaseapp.com`** (exactement celle-ci : elle est dans l'appli et dans les règles ; elle n'a pas besoin d'exister vraiment) et un **mot de passe**. C'est ce mot de passe que les enseignants taperont dans l'appli. Note-le, mais **ne me l'envoie pas** ;
-   - onglet **Paramètres** → **Actions des utilisateurs** → **décocher « Activer la création (inscription) »** → Enregistrer. Sans ça, n'importe qui pourrait se créer un compte.
+   - onglet **Paramètres** → **Actions des utilisateurs** → **« Activer la création (inscription) » doit rester cochée** (nécessaire pour créer les comptes personnels depuis l'appli, voir étape 5 ; sans danger avec les règles actuelles).
 6. **Règles** : Realtime Database → onglet **Règles** → tout effacer, coller le contenu de `database.rules.json` → **Publier**.
-   Le fichier est **prêt à coller tel quel** : il autorise seulement le compte `enseignants@ugsel-live-result.firebaseapp.com`. Lien direct pour copier : https://raw.githubusercontent.com/fteissedre48-cpu/ugsel-live-result/main/database.rules.json
+   Le fichier est **prêt à coller tel quel** : il autorise le compte commun `enseignants@ugsel-live-result.firebaseapp.com` et les comptes personnels listés dans l'appli. Lien direct pour copier : https://raw.githubusercontent.com/fteissedre48-cpu/ugsel-live-result/main/database.rules.json
 7. Roue dentée (en haut à gauche) → **Paramètres du projet** → en bas **Vos applications** → icône **`</>`** (Web) → surnom `ugsel-live` → **Enregistrer l'appli** (sans Firebase Hosting).
    Firebase affiche un bloc `const firebaseConfig = { apiKey: …, authDomain: …, databaseURL: …, … };`.
    ⚠️ Vérifie que la ligne **`databaseURL`** est présente. Si elle manque, recopie l'adresse affichée en haut de l'onglet Realtime Database (`https://….europe-west1.firebasedatabase.app`).
@@ -73,6 +73,22 @@ Avec un téléphone **prof**, un téléphone **élève 1** et un téléphone **�
 11. Écran géant (📽) : depuis un ordinateur en HDMI ou une télé connectée (la plupart des téléphones, dont les Redmi, ne sortent pas l’image en USB-C).
 
 Note ce qui coince (capture d'écran si possible) et on corrige.
+
+## Étape 5 · Comptes personnels des enseignants (code à 4 chiffres)
+
+Chaque enseignant se connecte avec **son nom + son code à 4 chiffres**. Ses saisies et corrections sont signées à son nom, et le **📜 Journal** (jour › « Qui a saisi quoi ? ») garde qui a fait quoi, à quelle heure, sans possibilité de tricher.
+
+1. **Firebase, une seule fois :**
+   - Authentication → **Paramètres** → **Actions des utilisateurs** → **cocher « Activer la création (inscription) »** → Enregistrer. (Sans danger : un compte qui n'est pas dans la liste des enseignants n'a aucun droit.)
+   - Realtime Database → **Règles** → tout effacer, coller le nouveau `database.rules.json` → **Publier**.
+2. **Dans l'appli** : se connecter avec le **mot de passe commun** (dernière ligne de la liste) → bouton **✅ Enseignant** en haut → **👥 Gérer les enseignants**.
+   - Ajoute-toi en premier, puis **« Rendre admin »** sur ta ligne.
+   - Ajoute chaque collègue : l'appli affiche un **code d'activation à 6 chiffres** à lui transmettre.
+3. **Chaque collègue** : choisit son nom, tape le code d'activation, puis choisit **son code à 4 chiffres** (deux fois). Ensuite : nom + code.
+4. **Code oublié** : 👥 → « 🔁 Nouveau code » sur sa ligne → nouveau code d'activation.
+5. **Fin de transition** : quand tout le monde a son compte, dis-le à Claude : il retire le mot de passe commun des règles.
+
+> Les noms des enseignants sont dans la base (lisibles par l'appli pour la liste de connexion), jamais dans le code sur GitHub. Les anciens comptes retirés restent dans Authentication → Utilisateurs sans aucun droit ; on peut les supprimer à la main.
 
 ## Bon à savoir
 
