@@ -83,9 +83,9 @@ Chaque enseignant se connecte avec **son nom + son code à 4 chiffres**. Ses sai
    - Realtime Database → **Règles** → tout effacer, coller le nouveau `database.rules.json` → **Publier**.
 2. **Dans l'appli** : se connecter avec le **mot de passe commun** (dernière ligne de la liste) → bouton **✅ Enseignant** en haut → **👥 Gérer les enseignants**.
    - Ajoute-toi en premier, puis **« Rendre admin »** sur ta ligne.
-   - Ajoute chaque collègue : l'appli affiche un **code d'activation à 6 chiffres** à lui transmettre.
-3. **Chaque collègue** : choisit son nom, tape le code d'activation, puis choisit **son code à 4 chiffres** (deux fois). Ensuite : nom + code.
-4. **Code oublié** : 👥 → « 🔁 Nouveau code » sur sa ligne → nouveau code d'activation.
+   - Ajoute chaque collègue (son nom suffit).
+3. **Chaque collègue** : touche son nom dans la liste → « Se connecter » → choisit **son code à 4 chiffres** (deux fois). Ensuite : nom + code. (On fait confiance : chacun ne touche que son propre nom.)
+4. **Code oublié** : 👥 → « 🔁 Nouveau code » sur sa ligne → il choisira un nouveau code à sa prochaine connexion.
 5. **Fin de transition** : quand tout le monde a son compte, dis-le à Claude : il retire le mot de passe commun des règles.
 
 > Les noms des enseignants sont dans la base (lisibles par l'appli pour la liste de connexion), jamais dans le code sur GitHub. Les anciens comptes retirés restent dans Authentication → Utilisateurs sans aucun droit ; on peut les supprimer à la main.

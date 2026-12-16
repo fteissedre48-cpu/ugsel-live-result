@@ -51,8 +51,8 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 
 ### Comptes enseignants (un code personnel) — nouveau
 - **Connexion** : choisir son nom dans la liste + **code à 4 chiffres** choisi par l'enseignant (les codes trop simples, 1234, 0000…, sont refusés). Firebase exige 6 caractères : l'appli complète le code en coulisse.
-- **Première connexion** : code d'activation à 6 chiffres donné par l'administrateur, puis choix du code. Évite qu'un autre « prenne » un nom.
-- **👥 Gérer les enseignants** (administrateurs) : ajouter, nouveau code (code oublié), retirer, rendre administrateur.
+- **Première connexion** : l'enseignant touche son nom et choisit directement son code (pas de code à transmettre). Choix assumé : on fait confiance, chacun ne touche que son nom ; un nom pas encore activé pourrait être « pris » par un autre (l'admin le voit et fait « Nouveau code »).
+- **👥 Gérer les enseignants** (administrateurs) : ajouter (nom seul), nouveau code (code oublié : il en choisira un autre), retirer, rendre administrateur.
 - **Signature** : les saisies et corrections portent automatiquement le nom du compte connecté (plus de nom tapé à la main).
 - **📜 Journal** (jour › « Qui a saisi quoi ? ») : chaque modification de score, correction, suppression, clôture, avec le nom du compte vérifié par Firebase et l'heure du serveur. Personne ne peut écrire au nom d'un autre ni modifier une ligne. Les points marqués en direct ne sont pas journalisés un par un, seulement le résultat.
 - **Transition** : le mot de passe commun reste accepté (« Compte commun » dans le journal) jusqu'à ce qu'on le retire des règles.

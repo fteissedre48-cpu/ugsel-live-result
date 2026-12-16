@@ -3045,13 +3045,13 @@ document.addEventListener('keydown', ev=>{ if (!KP || !$('#sheet .kpd')) return;
 const isModalOpen = () => !$('#modal').classList.contains('hidden');
 
 /* ======================= COMPTES ENSEIGNANTS (un code personnel à 4 chiffres) ======================= */
-// Chaque enseignant choisit son nom dans la liste et tape son code. Premier passage : code d'activation
-// (6 chiffres, donné par l'administrateur), puis il choisit son propre code. Firebase exige 6 caractères :
+// Chaque enseignant choisit son nom dans la liste et tape son code. Premier passage (ou après « nouveau code ») :
+// il touche son nom et choisit directement son code (on fait confiance). Firebase exige 6 caractères :
 // l'appli complète le code en coulisse (PIN_PEP). Les noms sont dans la base (profs/), jamais dans le code.
 const PIN_PEP = '·ugsel-lr';
 const pinPw = c => String(c) + PIN_PEP;
+const PIN_INIT = 'premiere-connexion'; // mot de passe d'un compte pas encore activé
 const PIN_BAD = ['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','2345','3456','4567','5678','6789','4321','9876','0123','1212','6969','1004','2026','2027'];
-const rnd6 = () => { const a=new Uint32Array(1); crypto.getRandomValues(a); return String(a[0]%1000000).padStart(6,'0'); };
 const rndId = () => { const a=new Uint8Array(8); crypto.getRandomValues(a); return [...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,12); };
 const firstN = n => { const w=String(n||'').split(' '); return w.length>1 && /^(M\.?|Mme|Mlle|Mr)$/i.test(w[0]) ? n : w[0]; };
 const PROFS = {
@@ -3066,23 +3066,21 @@ const PROFS = {
       const r=await fetch(stBase()+'/profs.json', {cache:'no-store'}); return this.list=(r.ok ? await r.json() : null)||{};
     } catch(e){ return this.list=this.list||{}; } },
   sorted(){ return Object.entries(this.list||{}).filter(([,p])=>p&&p.on).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr')); },
-  async add(n, adm){ // administrateur : nouveau compte, renvoie le code d'activation
-    const act=rnd6();
-    if (Store.mode==='demo'){ const o=this.demo(), id='d'+rndId(); o[id]={n, e:id, on:true, adm:!!adm, act:true, code:act}; this.demoSet(o); return act; }
+  async add(n, adm){ // administrateur : nouveau compte ; l'enseignant choisira son code à la 1re connexion
+    if (Store.mode==='demo'){ const o=this.demo(), id='d'+rndId(); o[id]={n, e:id, on:true, adm:!!adm, act:true}; this.demoSet(o); return; }
     const e='p'+rndId()+'@ugsel-live-result.firebaseapp.com';
     const app2=firebase.apps.find(a=>a.name==='adm') || firebase.initializeApp(CONFIG.firebase, 'adm');
     let uid;
-    try { const cr=await app2.auth().createUserWithEmailAndPassword(e, pinPw(act)); uid=cr.user.uid; }
+    try { const cr=await app2.auth().createUserWithEmailAndPassword(e, pinPw(PIN_INIT)); uid=cr.user.uid; }
     catch(err){ if (/admin-restricted|operation-not-allowed/.test(err.code||err.message)) throw new Error('INSCRIPTION'); throw err; }
     finally { try { await app2.auth().signOut(); } catch(x){} }
-    await firebase.database().ref('profs/'+uid).set({n, e, on:true, adm:!!adm, act:true, at:firebase.database.ServerValue.TIMESTAMP});
-    return act; },
-  async reset(id){ const p=this.list[id]; if (!p) return; const act=await this.add(p.n, p.adm); // nouveau compte, même nom ; l'ancien ne donne plus accès
-    await this.del(id); return act; },
+    await firebase.database().ref('profs/'+uid).set({n, e, on:true, adm:!!adm, act:true, at:firebase.database.ServerValue.TIMESTAMP}); },
+  async reset(id){ const p=this.list[id]; if (!p) return; await this.add(p.n, p.adm); // nouveau compte, même nom ; l'ancien ne donne plus accès
+    await this.del(id); },
   async del(id){ if (Store.mode==='demo'){ const o=this.demo(); delete o[id]; this.demoSet(o); return; } await firebase.database().ref('profs/'+id).remove(); },
   async setAdm(id, v){ if (!id) return; if (Store.mode==='demo'){ const o=this.demo(); if (o[id]) o[id].adm=!!v; this.demoSet(o); return; } await firebase.database().ref('profs/'+id+'/adm').set(!!v); },
   async setPin(pin){ // l'enseignant connecté choisit son code
-    if (Store.mode==='demo'){ const o=this.demo(), p=o[Store.me.uid]; p.pin=pin; p.act=false; delete p.code; this.demoSet(o); Store.me.act=false; return; }
+    if (Store.mode==='demo'){ const o=this.demo(), p=o[Store.me.uid]; p.pin=pin; p.act=false; this.demoSet(o); Store.me.act=false; return; }
     await firebase.auth().currentUser.updatePassword(pinPw(pin));
     await firebase.database().ref('profs/'+Store.me.uid+'/act').set(false); Store.me.act=false; }
 };
@@ -3299,13 +3297,13 @@ const Store = {
   },
   async login(pw, pid){ // pid : compte personnel (sinon : mot de passe commun, transition)
     if (this.mode === 'demo') {
-      if (pid){ const p=PROFS.demo()[pid]; if (!p || !p.on || String(pw)!==String(p.act ? p.code : p.pin)) throw new Error('Code incorrect'); lsSet('rv_dme', pid); }
+      if (pid){ const p=PROFS.demo()[pid]; if (!p || !p.on || (!p.act && String(pw)!==String(p.pin))) throw new Error('Code incorrect'); lsSet('rv_dme', pid); }
       else { if (pw !== CONFIG.demoPin) throw new Error('Code incorrect'); lsSet('rv_dme', 'legacy'); }
       this.teacher = true; lsSet('rv_prof','1'); this.me = PROFS.demoMe();
       this.emit(); return;
     }
     await this.loadSDK(['auth']);
-    if (pid){ const p=(PROFS.list||{})[pid]; if (!p) throw new Error('Inconnu'); await firebase.auth().signInWithEmailAndPassword(p.e, pinPw(pw)); }
+    if (pid){ const p=(PROFS.list||{})[pid]; if (!p) throw new Error('Inconnu'); await firebase.auth().signInWithEmailAndPassword(p.e, pinPw(p.act ? PIN_INIT : pw)); }
     else await firebase.auth().signInWithEmailAndPassword(CONFIG.teacherEmail, pw);
     if (this.mode !== 'online') await this.startLive(); // vue élève → temps réel
     else { this.teacher = true; this.emit(); }
@@ -6741,16 +6739,19 @@ const A = {
       ${L.length?`<label class="f" for="lp">Votre nom</label><select class="in" id="lp" onchange="A.lpSync()"><option value="">— Choisir —</option>${opts}<option value="__c">Mot de passe commun (ancien)</option></select>`:`<input type="hidden" id="lp" value="__c">`}
       <label class="f" for="pw" id="pwl">${L.length?'Votre code':'Mot de passe enseignants'}</label>
       <input class="in" type="password" id="pw" autocomplete="current-password" onkeydown="if(event.key==='Enter')A.doLogin()">
-      <div class="hint" id="pwh" style="margin-top:6px">${Store.mode==='demo'?`Démo : « Prof Démo », code 1234 · mot de passe commun : ${esc(CONFIG.demoPin)}`:(L.length?'Première connexion : tapez le code d’activation à 6 chiffres reçu, puis choisissez votre code.':'')}</div>
+      <div class="hint" id="pwh" style="margin-top:6px">${Store.mode==='demo'?`Démo : « Prof Démo », code 1234 · mot de passe commun : ${esc(CONFIG.demoPin)}`:(L.length?'Première connexion : touchez votre nom, vous choisirez votre code.':'')}</div>
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn" onclick="A.doLogin()">Se connecter</button></div>`);
     A.lpSync(); setTimeout(()=>{ const s=$('#lp'); (s && s.tagName==='SELECT' && !s.value ? s : $('#pw')).focus(); },50);
   },
-  lpSync(){ const v=($('#lp')||{}).value, pw=$('#pw'); if (!pw) return; const pin=v && v!=='__c';
-    pw.setAttribute('inputmode', pin?'numeric':'text'); pw.maxLength = pin ? 6 : 100; if ($('#pwl') && $('#lp').tagName==='SELECT') $('#pwl').textContent = v==='__c' ? 'Mot de passe commun' : 'Votre code'; },
+  lpSync(){ const v=($('#lp')||{}).value, pw=$('#pw'); if (!pw) return; const pin=v && v!=='__c', p=(PROFS.list||{})[v], nw=!!(pin && p && p.act);
+    pw.setAttribute('inputmode', pin?'numeric':'text'); pw.maxLength = pin ? 4 : 100; pw.style.display = $('#pwl').style.display = nw ? 'none' : '';
+    if ($('#pwl') && $('#lp').tagName==='SELECT') $('#pwl').textContent = v==='__c' ? 'Mot de passe commun' : 'Votre code';
+    const h=$('#pwh'); if (h && (Store.mode!=='demo' || nw)) h.textContent = nw ? '👋 Première connexion : touchez « Se connecter », puis choisissez votre code à 4 chiffres.' : (pin ? 'Code oublié ? Demandez à l’administrateur un « nouveau code ».' : ''); },
   async doLogin(){
     const v=($('#lp')||{}).value||'', pw=$('#pw').value.trim();
     if (!v) return toast('Choisissez votre nom');
-    if (!pw) return toast('Tapez votre code');
+    const nw=v!=='__c' && ((PROFS.list||{})[v]||{}).act;
+    if (!pw && !nw) return toast('Tapez votre code');
     try { await Store.login(pw, v==='__c'?null:v); lsSet('rv_profdevice','1'); if (v!=='__c') lsSet('rv_lastp', v); closeModal(); toast(Store.me&&!Store.me.legacy?`Bonjour ${firstN(Store.me.n)}`:'Connecté'); render(true);
       if (Store.mode==='demo' && Store.me && Store.me.act) setTimeout(()=>A.pinAsk(), 300); }
     catch(e){ console.warn(e); toast(/too-many/.test(e.code||'')?'Trop d’essais : patientez quelques minutes':'Code incorrect'); }
@@ -6778,23 +6779,20 @@ const A = {
     catch(e){ console.warn(e); toast(/recent-login/.test(e.code||'')?'Reconnectez-vous puis recommencez':'Échec : '+(e.message||e)); } },
   async profsAdm(){ if (!Store.me || !Store.me.adm) return;
     await PROFS.load(); const L=Object.entries(PROFS.list||{}).filter(([,p])=>p).sort((a,b)=>a[1].n.localeCompare(b[1].n,'fr'));
-    const row=([id,p])=>`<div class="pfr"><div><b>${esc(p.n)}</b><small>${p.act?'⏳ en attente d’activation':'✔ actif'}${p.adm?' · administrateur':''}${id===Store.me.uid?' · vous':''}</small></div>
+    const row=([id,p])=>`<div class="pfr"><div><b>${esc(p.n)}</b><small>${p.act?'⏳ choisira son code à la 1re connexion':'✔ actif'}${p.adm?' · administrateur':''}${id===Store.me.uid?' · vous':''}</small></div>
       <div class="pfb"><button class="btn sm s" onclick="A.arm(this,'profReset','${esc(id)}')" title="Code oublié">🔁 Nouveau code</button>
       ${id===Store.me.uid?'':`<button class="btn sm s" onclick="A.profAdm('${esc(id)}',${p.adm?0:1})">${p.adm?'Retirer admin':'Rendre admin'}</button><button class="btn sm s" onclick="A.arm(this,'profDel','${esc(id)}')">🗑 Retirer</button>`}</div></div>`;
     openModal(`<div class="stx"><div class="bgh"><button onclick="closeModal()">‹ Retour</button><span class="bgm">👥 Enseignants</span></div>
-      <div class="hint" style="margin:6px 0 10px">Ajoutez un collègue : l’appli donne un <b>code d’activation</b> (6 chiffres) à lui transmettre. À sa première connexion, il choisit son nom, tape ce code, puis choisit son propre code à 4 chiffres.</div>
+      <div class="hint" style="margin:6px 0 10px">Ajoutez un collègue : à sa première connexion, il touche son nom et choisit lui-même son code à 4 chiffres. Code oublié : « 🔁 Nouveau code », il en choisira un autre.</div>
       <div class="pfadd"><input class="in" id="pfn" maxlength="40" placeholder="Prénom Nom (ou M. Martin)" autocapitalize="words" onkeydown="if(event.key==='Enter')A.profAdd()"><button class="btn ok" onclick="A.profAdd()">＋ Ajouter</button></div>
-      <div id="pfact"></div>
       <div class="pfl">${L.length?L.map(row).join(''):'<div class="hint">Aucun compte personnel pour l’instant.</div>'}</div></div>`, true); },
-  pfShow(n, act){ const h=`<div class="pfok">Code d’activation de <b>${esc(n)}</b> : <span class="pfc">${act.slice(0,3)} ${act.slice(3)}</span><small>À lui transmettre (SMS, de vive voix). Il ne sert qu’une fois.</small></div>`;
-    A.profsAdm().then(()=>{ const z=$('#pfact'); if (z) z.innerHTML=h; }); },
   async profAdd(){ const n=($('#pfn').value||'').trim().replace(/\s+/g,' ');
     if (n.length<2) return toast('Tapez le nom du collègue');
     if (PROFS.sorted().some(([,p])=>p.n.toLowerCase()===n.toLowerCase())) return toast('Ce nom existe déjà');
-    try { toast('Création…'); const act=await PROFS.add(n); A.pfShow(n, act); }
+    try { toast('Création…'); await PROFS.add(n); toast(`✔ ${n} ajouté : il choisira son code à sa première connexion`); A.profsAdm(); }
     catch(e){ console.warn(e); toast(e.message==='INSCRIPTION'?'Firebase refuse la création : activez l’inscription (voir LANCEMENT.md)':'Échec : '+(e.message||e)); } },
   async profReset(id){ const p=(PROFS.list||{})[id]; if (!p) return;
-    try { const act=await PROFS.reset(id); if (id===Store.me.uid){ toast('Nouveau code créé : reconnectez-vous avec le code d’activation'); await Store.logout(); closeModal(); render(true); return; } A.pfShow(p.n, act); }
+    try { await PROFS.reset(id); if (id===Store.me.uid){ toast('Reconnectez-vous et choisissez un nouveau code'); await Store.logout(); closeModal(); render(true); return; } toast(`✔ ${p.n} choisira un nouveau code à sa prochaine connexion`); A.profsAdm(); }
     catch(e){ console.warn(e); toast(e.message==='INSCRIPTION'?'Firebase refuse la création : activez l’inscription (voir LANCEMENT.md)':'Échec : '+(e.message||e)); } },
   async profDel(id){ try { await PROFS.del(id); toast('Compte retiré'); A.profsAdm(); } catch(e){ toast('Échec : '+(e.message||e)); } },
   async profAdm(id, v){ try { await PROFS.setAdm(id, !!v); A.profsAdm(); } catch(e){ toast('Échec : '+(e.message||e)); } },
