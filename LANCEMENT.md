@@ -76,19 +76,19 @@ Note ce qui coince (capture d'écran si possible) et on corrige.
 
 ## Étape 5 · Comptes personnels des enseignants (code à 4 chiffres)
 
-Chaque enseignant se connecte avec **son nom + son code à 4 chiffres**. Ses saisies et corrections sont signées à son nom, et le **📜 Journal** (jour › « Qui a saisi quoi ? ») garde qui a fait quoi, à quelle heure, sans possibilité de tricher.
+**Principe :** chaque enseignant s'inscrit lui-même avec son prénom, son nom et le **mot de passe commun à 4 chiffres** (communiqué de vive voix, jamais écrit ici : ce dépôt est public), puis choisit **son code à 4 chiffres** (deux fois). Ensuite il se connecte avec son nom + son code. Ses saisies sont signées à son nom et le **📜 Journal** (jour › « Qui a saisi quoi ? ») garde qui a fait quoi, à quelle heure.
 
-1. **Firebase, une seule fois :**
-   - Authentication → **Paramètres** → **Actions des utilisateurs** → **cocher « Activer la création (inscription) »** → Enregistrer. (Sans danger : un compte qui n'est pas dans la liste des enseignants n'a aucun droit.)
-   - Realtime Database → **Règles** → tout effacer, coller le nouveau `database.rules.json` → **Publier**.
-2. **Dans l'appli** : se connecter avec le **mot de passe commun** (dernière ligne de la liste) → bouton **✅ Enseignant** en haut → **👥 Gérer les enseignants**.
-   - Ajoute-toi en premier, puis **« Rendre admin »** sur ta ligne.
-   - Ajoute chaque collègue (son nom suffit).
-3. **Chaque collègue** : touche son nom dans la liste → « Se connecter » → choisit **son code à 4 chiffres** (deux fois). Ensuite : nom + code. (On fait confiance : chacun ne touche que son propre nom.)
-4. **Code oublié** : 👥 → « 🔁 Nouveau code » sur sa ligne → il choisira un nouveau code à sa prochaine connexion.
-5. **Fin de transition** : quand tout le monde a son compte, dis-le à Claude : il retire le mot de passe commun des règles.
+**Firebase, une seule fois (3 réglages) :**
+1. Authentication → **Utilisateurs** → ligne `enseignants@ugsel-live-result.firebaseapp.com` → ⋮ → **Supprimer le compte**, puis **Ajouter un utilisateur** : même adresse, mot de passe = **le code commun suivi de `-ugsel`** (Firebase exige 6 caractères : l'appli ajoute « -ugsel » derrière les 4 chiffres tapés).
+2. Authentication → **Paramètres** → **Actions des utilisateurs** → **cocher « Activer la création (inscription) »** → Enregistrer. (Sans danger : un compte absent de la liste des enseignants n'a aucun droit.)
+3. Realtime Database → **Règles** → tout effacer, coller `database.rules.json` → **Publier**.
 
-> Les noms des enseignants sont dans la base (lisibles par l'appli pour la liste de connexion), jamais dans le code sur GitHub. Les anciens comptes retirés restent dans Authentication → Utilisateurs sans aucun droit ; on peut les supprimer à la main.
+**Dans l'appli :**
+- **Toi en premier** : 🔒 Enseignant › « Première connexion : je m'inscris » › prénom, nom, code commun, puis ton code. **Le tout premier inscrit devient administrateur** (✅ › 👥 Gérer les enseignants : retirer un compte, donner les droits d'admin).
+- **Chaque collègue** fait pareil. Rien à préparer.
+- **Code oublié** : 🔒 Enseignant › choisir son nom › « 🔑 Code oublié » › code commun › nouveau code.
+
+> On fait confiance : avec le code commun, quelqu'un pourrait s'inscrire sous un autre nom ou refaire le code d'un collègue. L'administrateur voit la liste et peut retirer un compte. Les noms sont dans la base, jamais dans le code sur GitHub.
 
 ## Bon à savoir
 
