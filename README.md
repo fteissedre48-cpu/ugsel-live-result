@@ -50,13 +50,14 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 - **« 📋 Qui a saisi quoi ? »** sur la page du jour : récapitulatif par personne, corrections comprises.
 
 ### Comptes enseignants (un code personnel) — nouveau
-- **Connexion** : choisir son nom dans la liste + **code à 4 chiffres** choisi par l'enseignant (les codes trop simples, 1234, 0000…, sont refusés). Firebase exige 6 caractères : l'appli complète le code en coulisse.
-- **Première connexion** : l'enseignant touche son nom et choisit directement son code (pas de code à transmettre). Choix assumé : on fait confiance, chacun ne touche que son nom ; un nom pas encore activé pourrait être « pris » par un autre (l'admin le voit et fait « Nouveau code »).
-- **👥 Gérer les enseignants** (administrateurs) : ajouter (nom seul), nouveau code (code oublié : il en choisira un autre), retirer, rendre administrateur.
-- **Signature** : les saisies et corrections portent automatiquement le nom du compte connecté (plus de nom tapé à la main).
-- **📜 Journal** (jour › « Qui a saisi quoi ? ») : chaque modification de score, correction, suppression, clôture, avec le nom du compte vérifié par Firebase et l'heure du serveur. Personne ne peut écrire au nom d'un autre ni modifier une ligne. Les points marqués en direct ne sont pas journalisés un par un, seulement le résultat.
-- **Transition** : le mot de passe commun reste accepté (« Compte commun » dans le journal) jusqu'à ce qu'on le retire des règles.
-- Choix assumé (16/12/2026) : 4 chiffres plutôt que 6, risque accepté (10 000 combinaisons, Firebase freine les essais répétés).
+- **Inscription par l'enseignant lui-même** : 🔒 Enseignant › « Première connexion » › prénom, nom, **code commun à 4 chiffres** (donné de vive voix, jamais écrit dans le dépôt public), puis **code personnel à 4 chiffres** choisi deux fois (1234, 0000… refusés). Le tout premier inscrit est administrateur.
+- **Connexion** : nom dans la liste + code. **Code oublié** : même chemin (nom prérempli, code commun, nouveau code) ; l'ancien compte est remplacé.
+- Firebase exige 6 caractères : le compte commun a pour mot de passe « code commun + -ugsel », les codes personnels sont complétés de même en coulisse.
+- **👥 Gérer les enseignants** (administrateurs) : retirer un compte, donner ou retirer les droits d'admin.
+- **Signature** : saisies et corrections portent automatiquement le nom du compte connecté.
+- **📜 Journal** (jour › « Qui a saisi quoi ? ») : scores, corrections, suppressions, clôtures, avec le nom vérifié par Firebase et l'heure du serveur. Impossible d'écrire au nom d'un autre ou de modifier une ligne.
+- « Mot de passe commun (gestion) » : connexion directe avec le code commun, signée « Compte commun ».
+- Choix assumés (décembre 2026) : codes à 4 chiffres et inscription libre avec le code commun, sur la confiance.
 
 ### Établissements
 - Les noms sont affichés en gras, en bleu, avec 🏫, sur trois écrans : le nombre d'équipes, le récapitulatif et les inscriptions individuelles.
