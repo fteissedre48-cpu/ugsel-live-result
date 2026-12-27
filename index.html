@@ -2791,7 +2791,7 @@ const CONFIG = {
   finMax: "17:00",              // heure de fin à ne pas dépasser (départ des cars) : alerte à la préparation
   nomsAbreges: true,            // vue publique (élèves, parents) : « Dupont Léa » s'affiche « Léa D. »
   demoPin: "1234",              // code enseignant en mode démo uniquement
-  actionPin: "1234",            // code demandé pour supprimer un match ou retirer une équipe (à changer avant la mise en service)
+  // opérations délicates (supprimer un match, retirer une équipe, rouvrir…) : code personnel de l’enseignant connecté
   pollSec: 25                   // élèves : actualisation toutes les ~25 s (lecture REST, sans connexion permanente)
 };
 </script>
@@ -3111,6 +3111,12 @@ const LOG = {
     if (Store.mode==='demo') return this.dl().filter(e=>e.j===j);
     const s=await firebase.database().ref('log').orderByChild('j').equalTo(j).once('value'); return Object.values(s.val()||{}); }
 };
+async function verifyMe(code){ // l'enseignant connecté retape son code (opérations délicates)
+  const me=Store.me; if (!me || !Store.teacher) return false;
+  if (Store.mode==='demo') return me.legacy ? code===CONFIG.demoPin : String(((PROFS.demo()||{})[me.uid]||{}).pin)===code;
+  const u=firebase.auth().currentUser; if (!u) return false;
+  const tryPw=async pw=>{ try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw)); return true; } catch(e){ if (/too-many/.test(e.code||'')) throw e; return false; } };
+  return me.legacy ? (await tryPw(comPw(code)) || await tryPw(code)) : await tryPw(pinPw(code)); }
 function logDesc(b, a){ // résumé lisible d'une modification de compétition
   if (!a || !b || !a.matches) return '';
   const out=[], bm=Object.fromEntries((b.matches||[]).map(m=>[m.id,m])); let cp=null;
@@ -3121,6 +3127,8 @@ function logDesc(b, a){ // résumé lisible d'une modification de compétition
     if (m.status==='termine') out.push(`${tag} : ${nm(m,'a')} ${m.forfait?'forfait':(m.sa??0)+'–'+(m.sb??0)} ${nm(m,'b')}${o.status==='termine'?` (corrigé, avant ${o.forfait?'forfait':(o.sa??0)+'–'+(o.sb??0)})`:''}`);
     else if (o.status==='termine') out.push(`${tag} : résultat effacé`);
     else if (m.status==='annule' && o.status!=='annule') out.push(`${tag} : match supprimé`); }
+  const bt=Object.fromEntries((b.teams||[]).map(t=>[t.id,t]));
+  for (const t of (a.teams||[])){ const o=bt[t.id]; if (o && (o.out||null)!==(t.out||null)) out.push(t.out ? `Équipe retirée : ${t.name}` : `Équipe réintégrée : ${t.name}`); }
   if (!!a.closed!==!!b.closed) out.push(a.closed ? 'Clôture' : 'Réouverture');
   return out.join(' · '); }
 
@@ -3759,11 +3767,11 @@ const jId = d => 'J'+d, jClosed = d => !!(d && (Store.comps[jId(d)]||{}).closed)
 const jLocked = d => jClosed(d) && !UNLOCK[d];
 function lockBar(d, cid){ const j=Store.comps[jId(d)]||{}, when=j.at?new Date(j.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(j.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
   if (!Store.teacher) return `<div class="lockb">🏁 Journée clôturée : résultats définitifs.</div>`;
-  return UNLOCK[d] ? `<div class="lockb open">✏️ Correction en cours (journée clôturée ${when?'le '+when:''}). <button class="btn sm" onclick="A.relock('${d}')">🔒 Reverrouiller</button></div>`
+  return UNLOCK[d] ? `<div class="lockb open">✏️ Correction en cours (journée clôturée ${when?'le '+when:''}${j.closedBy?' par '+esc(j.closedBy):''}). <button class="btn sm" onclick="A.relock('${d}')">🔒 Reverrouiller</button></div>`
     : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs. <button class="btn sm s" onclick="A.unlockDay('${d}')">✏️ Corriger (code)</button> <button class="btn sm ok" onclick="${cid?`A.socComp('${cid}')`:`A.socDay('${d}')`}">📸 Réseaux sociaux</button></div>`; }
 // clôture d'une activité (rencontre) : résultats définitifs, correction avec le code
 let LOCKR=false;
-function cLockBar(c){ const when=c.closedAt?new Date(c.closedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(c.closedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+function cLockBar(c){ const when=(c.closedAt?new Date(c.closedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(c.closedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'')+(c.closedBy?' par '+esc(c.closedBy):'');
   return UNLOCK[c.id] ? `<div class="lockb open">✏️ Correction en cours (clôturée${when?' le '+when:''}). <button class="btn sm" onclick="A.relockComp('${c.id}')">🔒 Reverrouiller</button></div>`
     : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs.<div class="btns"><button class="btn sm s" onclick="A.unlockComp('${c.id}')">✏️ Corriger (code)</button><button class="btn sm s" onclick="A.reopenComp('${c.id}')">↩️ Rouvrir</button><button class="btn sm ok" onclick="A.socComp('${c.id}')">📸 Réseaux sociaux</button></div></div>`; }
 function render(force){
@@ -5116,8 +5124,8 @@ function prOf(c, m){ // proposition valable d'un élève pour ce match (jeton en
   if (!PRX || m.phase!=='poule' || m.status==='termine' || m.status==='annule') return null;
   const t=PRX.keys[m.poule]; return t ? (((PRX.data[m.poule]||{})[t]||{})[m.id]||null) : null; }
 function prRow(c, m){ if (m.status==='termine'){ const fx=m.fixBy?` · ✏️ corrigé par ${esc(m.fixBy)}`:'';
-    if (m.src==='px') return `<div class="prp prx"><span>📲 Saisi par ${m.by?esc(m.by):'un élève'}${fx}</span></div>`;
-    if (Store.teacher && (m.by||m.fixBy)) return `<div class="prp prx"><span>✍️ ${m.by?esc(m.by):'—'}${fx}</span></div>`; }
+    if (m.src==='px') return `<div class="prp prx"><span>📲 Validé par ${m.by?esc(m.by):'un élève'}${fx}</span></div>`;
+    if (m.by||m.fixBy) return `<div class="prp prx"><span>✍️ ${m.by?'Validé par '+esc(m.by):'—'}${fx}</span></div>`; }
   const p=Store.teacher && prOf(c, m); if (!p) return '';
   return `<div class="prp" onclick="event.stopPropagation()"><span>📝 Score proposé par ${p.n?esc(String(p.n).slice(0,20)):'un élève'} : <b>${+p.a}–${+p.b}</b>${prAuto(c)&&+p.a===+p.b?' (égalité : à corriger)':''}</span><button onclick="event.stopPropagation();A.prOk('${c.id}','${m.id}')">✔ Valider</button></div>`; }
 function prIco(c){ // petite icône QR (à côté de « +10 min »)
@@ -6095,7 +6103,7 @@ const tName = t => { const ab=tAbr(t); if (!ab) return esc(t.name);
 function sideName(an, s){
   if (s.id){ const t=an.tById[s.id]; if (!t) return '?';
     const showEt = t.etab && !t.abr && !t.name.toLowerCase().startsWith(t.etab.toLowerCase());
-    if (t.out) return `<s>${tName(t)}</s><span class="et">retirée</span>`;
+    if (t.out) return `<s>${tName(t)}</s><span class="et">retirée${t.outBy?' par '+esc(t.outBy):''}</span>`;
     return tName(t) + (showEt ? `<span class="et">${esc(t.etab)}</span>` : ''); }
   if (s.bye) return '<i class="pend">Exempt</i>';
   return `<i class="pend">${esc(s.label)}</i>`;
@@ -6109,7 +6117,7 @@ function mrow(c, cp, m, fix){
   if (m.void) sc = `<small style="text-decoration:line-through">${m.sa??0}–${m.sb??0}</small><small> non compté</small>`;
   else if (m.status==='termine') sc = m.forfait ? `<small>Forfait ${m.forfait==='a'?'◀':'▶'}</small>` : `${m.sa??0}<span>–</span>${m.sb??0}${m.tb&&+m.sa===+m.sb?'<small>*</small>':''}`;
   else if (m.status==='encours') sc = `<span class="dot"></span>${m.sa??0}<span>–</span>${m.sb??0}`;
-  else if (m.status==='annule') sc = '<small>supprimé</small>';
+  else if (m.status==='annule') sc = `<small>supprimé${m.cBy?' par '+esc(m.cBy):''}</small>`;
   else sc = k!=null ? `<small>${fmt(cp.times[k].start)}</small>` : '<small>—</small>';
   const click = Store.teacher ? `onclick="A.openMatch('${c.id}','${m.id}'${fix?',1':''})"` : ''; // match terminé : correction seulement via « Corriger un résultat »
   const drop = Store.teacher && k!=null && m.status==='prevu'; // seuls les matchs commencés ou joués sont figés
@@ -6307,7 +6315,7 @@ function matchClassement(c, cp){
   const qpp = s.format==='poules_finale' && !s.rangs ? (+s.qualif)/(an.poules.length||1) : 0;
   const fin=cp.state==='termine';
   const rkTable = (fr, done) => `<table><tr><th>Place</th><th class="l">Équipe</th><th class="l hm">Établissement</th></tr>
-    ${fr.map(x=>`<tr${x.t.out?' class="out"':''}><td class="med">${x.place==null?'—':done&&x.place<=3?['🥇','🥈','🥉'][x.place-1]:x.place}</td><td class="l">${esc(x.t.name)}${x.t.out?' <small>· retirée</small>':''}</td><td class="l hm">${esc(x.t.etab||'')}</td></tr>`).join('')}</table>`;
+    ${fr.map(x=>`<tr${x.t.out?' class="out"':''}><td class="med">${x.place==null?'—':done&&x.place<=3?['🥇','🥈','🥉'][x.place-1]:x.place}</td><td class="l">${esc(x.t.name)}${x.t.out?` <small>· retirée${x.t.outBy?' par '+esc(x.t.outBy):''}</small>`:''}</td><td class="l hm">${esc(x.t.etab||'')}</td></tr>`).join('')}</table>`;
   if (s.etanche){ // un bloc complet par niveau : poule, phase finale, classement
     an.poules.forEach(p=>{
       const fm=c.matches.filter(m=>m.phase==='final' && m.grp===p && m.status!=='annule' && !an.res[m.id].phantom).sort((a,b)=>a.order-b.order);
@@ -6810,10 +6818,19 @@ const A = {
   acct(){ const me=Store.me||{n:'Enseignant'};
     openModal(`<h3>✅ ${esc(me.legacy?'Compte commun':me.n)}</h3><div class="meta">${me.legacy?'Connexion avec le mot de passe commun (transition).':'Vos saisies et corrections sont enregistrées à votre nom.'}</div>
       <div class="btns" style="flex-direction:column;align-items:stretch">
-        ${me.legacy?'':`<button class="btn s" onclick="A.pinAsk(true)">🔑 Changer mon code</button>`}
+        ${me.legacy?`<button class="btn s" onclick="A.comAsk()">🔑 Changer le mot de passe commun</button>`:`<button class="btn s" onclick="A.pinAsk(true)">🔑 Changer mon code</button>`}
         ${me.adm?`<button class="btn s" onclick="A.profsAdm()">👥 Gérer les enseignants</button>`:''}
         <button class="btn" onclick="A.logout()">Se déconnecter</button>
         <button class="btn s" onclick="closeModal()">Fermer</button></div>`); },
+  comAsk(){ openModal(`<h3>🔑 Mot de passe commun</h3><div class="meta">Nouveau mot de passe commun à 4 chiffres, celui que les enseignants taperont pour s’inscrire. Les appareils déjà connectés le restent.</div>
+      <label class="f" for="pn1">Nouveau code commun</label><input class="in" id="pn1" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+      <label class="f" for="pn2">Encore une fois</label><input class="in" id="pn2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" onkeydown="if(event.key==='Enter')A.comSave()">
+      <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn ok" onclick="A.comSave()">✔ Enregistrer</button></div>`); setTimeout(()=>$('#pn1')&&$('#pn1').focus(),60); },
+  async comSave(){ const a=$('#pn1').value.trim(), b=$('#pn2').value.trim();
+    if (!/^\d{4}$/.test(a)) return toast('4 chiffres, s’il vous plaît'); if (a!==b) return toast('Les deux codes sont différents');
+    if (Store.mode==='demo'){ closeModal(); return toast('Démo : le mot de passe commun reste '+CONFIG.demoPin); }
+    try { await firebase.auth().currentUser.updatePassword(comPw(a)); closeModal(); toast('✔ Mot de passe commun changé'); }
+    catch(e){ console.warn(e); toast(/recent-login/.test(e.code||'')?'Par sécurité : déconnectez-vous, reconnectez-vous puis recommencez':'Échec : '+(e.message||e)); } },
   pinAsk(chg){ if (!Store.me || Store.me.legacy) return;
     openModal(`<h3>🔑 ${chg?'Changer mon code':'Choisissez votre code'}</h3>
       <div class="meta">${chg?'':'Bienvenue '+esc(firstN(Store.me.n))+' ! '}4 chiffres, que vous retiendrez. Il sert à vous connecter et signe vos saisies.</div>
@@ -6939,8 +6956,8 @@ const A = {
           if (act==='finish'){ m.sa=sa; m.sb=sb; m.tb=tb; m.forfait=null; } else m.forfait=act==='ffa'?'a':'b';
           m.status='termine'; m.at=Date.now(); if (was!==null && was!==[m.sa,m.sb,m.forfait||null,m.tb||null].join('|')){ m.fix=Date.now(); m.fixBy=whoName()||null; } if (was===null){ m.by=whoName()||null; m.src='prof'; m.fixBy=null; } break; }
         case 'reset': Object.assign(m,{status:'prevu',sa:null,sb:null,forfait:null,tb:null,at:null,fix:null,src:null,by:null,fixBy:null}); break;
-        case 'cancel': m.status='annule'; break;
-        case 'restore': Object.assign(m,{status:'prevu',sa:null,sb:null,forfait:null,tb:null}); break;
+        case 'cancel': m.status='annule'; m.cBy=whoName()||null; break;
+        case 'restore': Object.assign(m,{status:'prevu',sa:null,sb:null,forfait:null,tb:null,cBy:null}); break;
         case 'up': case 'down': { const i=act_.indexOf(m), j=act==='up'?i-1:i+1; if (act_[j]){ const o=m.order; m.order=act_[j].order; act_[j].order=o; } break; }
         case 'end': m.order=Math.max(...c.matches.map(x=>x.order))+1; break;
       }
@@ -7008,8 +7025,10 @@ const A = {
     toast(`Matchs restants : ${r.dur} min + ${r.pause} min de récup.`);
   },
   /* --- code enseignant pour les actions sensibles --- */
-  pinField: () => `<label class="f">Code enseignant</label><input class="in" id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" onkeydown="if(event.key==='Enter')A.pinGo()">`,
-  pinOk(){ const ok = ($('#pin')||{}).value===String(CONFIG.actionPin); if (!ok){ toast('Code incorrect'); const i=$('#pin'); if (i){ i.value=''; i.focus(); } } return ok; },
+  pinField: () => `<label class="f">${Store.me&&!Store.me.legacy?'Votre code personnel':'Code commun'} <small style="opacity:.7">(confirme que c’est bien vous : l’opération sera signée ${esc(whoName()||'Compte commun')})</small></label><input class="in" id="pin" type="password" inputmode="numeric" maxlength="${Store.me&&!Store.me.legacy?4:100}" autocomplete="off" placeholder="••••" onkeydown="if(event.key==='Enter')A.pinGo()">`,
+  async pinOk(){ const i=$('#pin'), v=((i||{}).value||'').trim(); let ok=false;
+    if (v) { try { ok=await verifyMe(v); } catch(e){ console.warn(e); if (/too-many/.test(e.code||'')) { toast('Trop d’essais : patientez quelques minutes'); return false; } } }
+    if (!ok){ toast('Code incorrect'); if (i){ i.value=''; i.focus(); } } return ok; },
   view(){ const H=document.documentElement, ph=!isPhoneView(); H.classList.toggle('phone',ph); H.classList.toggle('pcv',!ph); lsSet('rv_view',ph?'phone':'pcv'); pcZoom(); render(true); toTop(); toast(ph?'📱 Affichage smartphone':'🖥 Affichage PC'); },
   theme(){ lsSet('rv_theme', themeOn()?'light':'dark'); applyTheme(); render(true); },
   // ---- report : toute la journée, ou seulement certaines activités ----
@@ -7133,7 +7152,7 @@ const A = {
   closeComp(id){ const c=Store.comps[id]; if (!c) return;
     openModal(`<h3>🏁 Clôturer la journée ?</h3><div class="meta">${esc(compTitle(c))}<br>Les résultats deviennent définitifs (lecture seule pour tous). Vous pourrez corriger ensuite avec le code enseignant.</div>
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn ok" onclick="A.closeCompGo('${id}')">🏁 Clôturer</button></div>`); },
-  async closeCompGo(id){ closeModal(); await Store.update(id, c=>{ c.closed=true; c.closedAt=Date.now(); }); delete UNLOCK[id]; toast('Journée clôturée · résultats définitifs'); render(true); stRevokeComps([id]); setTimeout(()=>A.socAsk(id), 400); },
+  async closeCompGo(id){ closeModal(); await Store.update(id, c=>{ c.closed=true; c.closedAt=Date.now(); c.closedBy=whoName()||null; }); delete UNLOCK[id]; toast('Journée clôturée · résultats définitifs'); render(true); stRevokeComps([id]); setTimeout(()=>A.socAsk(id), 400); },
   unlockComp(id){ A.pin('Corriger une journée clôturée', 'Saisissez le code enseignant pour modifier les résultats sur cet appareil.', ()=>{ closeModal(); UNLOCK[id]=true; toast('Correction autorisée'); render(true); }, '✏️ Corriger'); },
   relockComp(id){ delete UNLOCK[id]; toast('Reverrouillé'); render(true); },
   reopenComp(id){ A.pin('Rouvrir cette journée ?', 'Les résultats redeviennent modifiables pour tous les enseignants.', async ()=>{ closeModal(); await Store.update(id, c=>{ c.closed=false; }); delete UNLOCK[id]; toast('Journée rouverte'); render(true); }, '↩️ Rouvrir'); },
@@ -7141,7 +7160,7 @@ const A = {
     A._cd=d; openModal(`<h3>🏁 Clôturer la journée ?</h3><div class="meta">Les résultats de toutes les rencontres du ${esc(longDate(d))} deviennent définitifs (lecture seule pour tous).${open?`<br><b>⚠️ ${open} rencontre${open>1?'s ne sont pas terminées':' n’est pas terminée'}.</b>`:''}<br>Vous pourrez corriger ensuite avec le code enseignant.</div>
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn ok" onclick="A.closeDayGo()">🏁 Clôturer</button></div>`); },
   async closeDayGo(){ const d=A._cd, id=jId(d); closeModal();
-    if (Store.comps[id]) await Store.update(id, c=>{ c.closed=true; c.at=Date.now(); }); else await Store.create({id, kind:'jour', date:d, closed:true, at:Date.now()});
+    if (Store.comps[id]) await Store.update(id, c=>{ c.closed=true; c.at=Date.now(); c.closedBy=whoName()||null; }); else await Store.create({id, kind:'jour', date:d, closed:true, at:Date.now(), closedBy:whoName()||null});
     delete UNLOCK[d]; toast('Journée clôturée'); render(true); stRevokeComps(Object.keys(Store.comps).filter(k=>Store.comps[k].date===d)); setTimeout(()=>A.socAsk(id), 400); },
   unlockDay(d){ A.pin('Corriger une journée clôturée', 'Saisissez le code enseignant pour modifier les résultats sur cet appareil.', ()=>{ closeModal(); UNLOCK[d]=true; toast('Correction autorisée'); render(true); }, '✏️ Corriger'); },
   relock(d){ delete UNLOCK[d]; toast('Journée reverrouillée'); render(true); },
@@ -7197,7 +7216,7 @@ const A = {
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn dg" onclick="A.pinGo()">${btn||'Confirmer'}</button></div>`);
     setTimeout(()=>$('#pin')&&$('#pin').focus(),50);
   },
-  pinGo(){ if (!A.pinOk()) return; const f=A._pcb; A._pcb=null; if (f) f(); },
+  async pinGo(){ if (!(await A.pinOk())) return; const f=A._pcb; A._pcb=null; if (f) f(); },
   mDrop(cid, mid, tmid, before){ // place le match sur / avant / après le match visé
     const c=Store.comps[cid]; if (!c || mid===tmid) return;
     const cp=compute(c), tk=cp.slotOf[tmid], k0=cp.slotOf[mid];
@@ -7327,11 +7346,11 @@ const A = {
       ${A.pinField()}
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn dg" id="out_go" disabled onclick="A.outGo('${cid}','${tid}')">Choisissez une option</button></div>`);
   },
-  doOut(cid, tid, mode){
-    if (!A.pinOk()) return;
+  async doOut(cid, tid, mode){
+    if (!(await A.pinOk())) return;
     const before=compute(Store.comps[cid]).end;
     Store.update(cid, c=>{
-      const t=c.teams.find(x=>x.id===tid); if (!t) return; t.out=mode;
+      const t=c.teams.find(x=>x.id===tid); if (!t) return; t.out=mode; t.outBy=whoName()||null;
       c.matches.forEach(m=>{
         if (m.phase!=='poule' || m.wd || m.status==='annule') return;
         const sd = m.a.team===tid ? 'a' : m.b.team===tid ? 'b' : null; if (!sd) return;
@@ -7347,7 +7366,7 @@ const A = {
   },
   teamIn(cid, tid){
     Store.update(cid, c=>{
-      const t=c.teams.find(x=>x.id===tid); if (!t) return; t.out=null;
+      const t=c.teams.find(x=>x.id===tid); if (!t) return; t.out=null; t.outBy=null;
       c.matches.forEach(m=>{
         if (!m.wd || (m.a.team!==tid && m.b.team!==tid)) return;
         const other = m.a.team===tid ? m.b.team : m.a.team; if ((c.teams.find(x=>x.id===other)||{}).out) return; // l'autre équipe est aussi retirée

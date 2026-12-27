@@ -76,12 +76,12 @@ Note ce qui coince (capture d'écran si possible) et on corrige.
 
 ## Étape 5 · Comptes personnels des enseignants (code à 4 chiffres)
 
-**Principe :** chaque enseignant s'inscrit lui-même avec son prénom, son nom et le **mot de passe commun à 4 chiffres** (communiqué de vive voix, jamais écrit ici : ce dépôt est public), puis choisit **son code à 4 chiffres** (deux fois). Ensuite il se connecte avec son nom + son code. Ses saisies sont signées à son nom et le **📜 Journal** (jour › « Qui a saisi quoi ? ») garde qui a fait quoi, à quelle heure.
+**Principe :** chaque enseignant s'inscrit lui-même avec son prénom, son nom et le **mot de passe commun à 4 chiffres** (communiqué de vive voix, jamais écrit ici : ce dépôt est public), puis choisit **son code à 4 chiffres** (deux fois). Ensuite il se connecte avec son nom + son code. **Les opérations délicates** (supprimer un match, retirer une équipe, rouvrir ou corriger une journée clôturée…) lui redemandent **son** code. Tout est signé en petit sous l'élément (« supprimé par… », « retirée par… », « Validé par… », « corrigé par… ») et le **📜 Journal** (jour › « Qui a saisi quoi ? ») garde qui a fait quoi, à quelle heure.
 
-**Firebase, une seule fois (3 réglages) :**
-1. Authentication → **Utilisateurs** → ligne `enseignants@ugsel-live-result.firebaseapp.com` → ⋮ → **Supprimer le compte**, puis **Ajouter un utilisateur** : même adresse, mot de passe = **le code commun suivi de `-ugsel`** (Firebase exige 6 caractères : l'appli ajoute « -ugsel » derrière les 4 chiffres tapés).
-2. Authentication → **Paramètres** → **Actions des utilisateurs** → **cocher « Activer la création (inscription) »** → Enregistrer. (Sans danger : un compte absent de la liste des enseignants n'a aucun droit.)
-3. Realtime Database → **Règles** → tout effacer, coller `database.rules.json` → **Publier**.
+**Une seule fois (5 minutes) :**
+1. Console Firebase → Authentication → **Paramètres** → **Actions des utilisateurs** → **cocher « Activer la création (inscription) »** → Enregistrer. (Sans danger : un compte absent de la liste des enseignants n'a aucun droit.)
+2. Console Firebase → Realtime Database → **Règles** → tout effacer, coller `database.rules.json` → **Publier**.
+3. Dans l'appli (?prof) : 🔒 Enseignant › « Mot de passe commun (gestion) » › **l'ancien** mot de passe commun › ✅ › **🔑 Changer le mot de passe commun** › le nouveau code à 4 chiffres, deux fois. Se déconnecter.
 
 **Dans l'appli :**
 - **Toi en premier** : 🔒 Enseignant › « Première connexion : je m'inscris » › prénom, nom, code commun, puis ton code. **Le tout premier inscrit devient administrateur** (✅ › 👥 Gérer les enseignants : retirer un compte, donner les droits d'admin).

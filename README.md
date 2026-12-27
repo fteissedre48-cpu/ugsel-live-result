@@ -52,9 +52,11 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 ### Comptes enseignants (un code personnel) — nouveau
 - **Inscription par l'enseignant lui-même** : 🔒 Enseignant › « Première connexion » › prénom, nom, **code commun à 4 chiffres** (donné de vive voix, jamais écrit dans le dépôt public), puis **code personnel à 4 chiffres** choisi deux fois (1234, 0000… refusés). Le tout premier inscrit est administrateur.
 - **Connexion** : nom dans la liste + code. **Code oublié** : même chemin (nom prérempli, code commun, nouveau code) ; l'ancien compte est remplacé.
-- Firebase exige 6 caractères : le compte commun a pour mot de passe « code commun + -ugsel », les codes personnels sont complétés de même en coulisse.
+- Firebase exige 6 caractères : le compte commun a pour mot de passe « code commun + -ugsel » (l'appli accepte aussi l'ancien mot de passe tant qu'il n'est pas changé), les codes personnels sont complétés de même en coulisse.
 - **👥 Gérer les enseignants** (administrateurs) : retirer un compte, donner ou retirer les droits d'admin.
-- **Signature** : saisies et corrections portent automatiquement le nom du compte connecté.
+- **Signature** : saisies et corrections portent automatiquement le nom du compte connecté, affiché en petit sous le match pour tous (« Validé par Prénom Nom », élève ou enseignant ; « corrigé par… », « supprimé par… », équipe « retirée par… », journée « clôturée par… »).
+- **Opérations délicates** (supprimer un match, retirer une équipe, rouvrir/corriger une journée clôturée, revenir au paramétrage…) : l'enseignant connecté retape **son propre code** (vérifié par Firebase). L'ancien code d'action unique est supprimé.
+- **Changer le mot de passe commun** : connexion « Mot de passe commun (gestion) » › ✅ › 🔑 Changer le mot de passe commun.
 - **📜 Journal** (jour › « Qui a saisi quoi ? ») : scores, corrections, suppressions, clôtures, avec le nom vérifié par Firebase et l'heure du serveur. Impossible d'écrire au nom d'un autre ou de modifier une ligne.
 - « Mot de passe commun (gestion) » : connexion directe avec le code commun, signée « Compte commun ».
 - Choix assumés (décembre 2026) : codes à 4 chiffres et inscription libre avec le code commun, sur la confiance.
