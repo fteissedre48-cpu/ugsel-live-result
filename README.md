@@ -49,6 +49,9 @@ Tableau des abréviations des établissements : https://claude.ai/artifact/37npb
 - **Nom de l'enseignant :** il est demandé une seule fois par téléphone. Chaque résultat est ensuite signé (✍️ nom, ✏️ corrigé par).
 - **« 📋 Qui a saisi quoi ? »** sur la page du jour : récapitulatif par personne, corrections comprises.
 
+### ❓ Guide d'utilisation
+- Bouton ❓ en haut : guide en images (`aide/guide-1..3.webp`). Familles/élèves : 1 image ; enseignants : 3 (familles, enseignants, jour J). Toucher une image l'ouvre en grand.
+
 ### Comptes enseignants (un code personnel) — nouveau
 - **Inscription par l'enseignant lui-même** : 🔒 Enseignant › « Première connexion » › prénom, nom, **code commun à 4 chiffres** (donné de vive voix, jamais écrit dans le dépôt public), puis **code personnel à 4 chiffres** choisi deux fois (1234, 0000… refusés). Le tout premier inscrit est administrateur.
 - **Connexion** : nom dans la liste + code. **Code oublié** : même chemin (nom prérempli, code commun, nouveau code) ; l'ancien compte est remplacé.
