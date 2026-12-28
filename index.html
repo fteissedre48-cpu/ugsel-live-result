@@ -3932,7 +3932,7 @@ function dayBlock(d, red){ // une journée : date verticale (rouge = aujourd'hui
 var HOPEN=new Set(), HFOCUS=null;
 function viewHome(sel){
   const t=todayISO(), dates=allDates(), nx=nextDay();
-  if (sel && sel!==nx){ HOPEN.add(sel); HFOCUS=sel; if (dd(sel)<t) showPast=true; }
+  if (sel && sel!==nx){ HOPEN.clear(); HOPEN.add(sel); HFOCUS=sel; if (dd(sel)<t) showPast=true; }
   const past=dates.filter(d=>dd(d)<t), fut=dates.filter(d=>dd(d)>=t);
   let h='';
   if (past.length) h+=`<div class="hpast"><button class="lnk" onclick="A.togglePast()">${showPast?'▲ Masquer les activités passées':'▼ Voir les activités passées ('+past.length+')'}</button></div>`;
@@ -6759,9 +6759,9 @@ const A = {
   setDate(d){ selDate=d; render(true); },
   setNiv(n){ filt.niv=n; lsSet('rv_niv',n); render(true); },
   togglePast(){ showPast=!showPast; render(true); },
-  hOpen(d){ if (d===nextDay()) return; if (HOPEN.has(d)) HOPEN.delete(d); else { HOPEN.add(d); HFOCUS=d; } if (parseRoute().v==='d') history.replaceState(null,'','#/'); render(true); },
+  hOpen(d){ if (d===nextDay()) return; if (HOPEN.has(d)) HOPEN.delete(d); else { HOPEN.clear(); HOPEN.add(d); HFOCUS=d; } /* une seule journée jaune ouverte à la fois */ if (parseRoute().v==='d') history.replaceState(null,'','#/'); render(true); },
   hStep(k, from){ const nx=nextDay(), dates=allDates().filter(d=>d===from || dayItems(d).length), d=dates[dates.indexOf(from)+k]; if (!d) return toast(k>0?'Pas de journée après':'Pas de journée avant');
-    if (from!==nx) HOPEN.delete(from); if (d!==nx) HOPEN.add(d); if (dd(d)<todayISO()) showPast=true; HFOCUS=d; HSLIDE=k; render(true); },
+    HOPEN.clear(); if (d!==nx) HOPEN.add(d); if (dd(d)<todayISO()) showPast=true; HFOCUS=d; HSLIDE=k; render(true); },
   setSport(s){ filt.sport=s; render(true); },
   copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Lien copié'), ()=>toast(t)); },
 
