@@ -6773,8 +6773,8 @@ const A = {
     const v=($('#lp')||{}).value||'', pw=$('#pw').value.trim();
     if (!v) return toast('Choisissez votre nom');
     if (!pw) return toast('Tapez votre code');
-    try { await Store.login(pw, v); lsSet('rv_profdevice','1'); lsSet('rv_lastp', v); closeModal(); toast(`Bonjour ${firstN(Store.me.n)}`); render(true); }
-    catch(e){ console.warn(e); toast(/too-many/.test(e.code||'')?'Trop d’essais : patientez quelques minutes':'Code incorrect'); }
+    try { await Store.login(pw, v); } catch(e){ console.warn(e); return toast(/too-many/.test(e.code||'')?'Trop d’essais : patientez quelques minutes':'Code incorrect'); }
+    lsSet('rv_profdevice','1'); lsSet('rv_lastp', v); closeModal(); toast(`Bonjour ${firstN(((PROFS.list||{})[v]||Store.me||{n:''}).n)}`); render(true);
   },
   loginCommon(){
     openModal(`<h3>🔒 Mot de passe commun</h3><div class="meta">Pour la gestion des comptes. Les saisies faites ainsi sont signées « Compte commun ».</div>
