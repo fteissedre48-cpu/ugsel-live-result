@@ -337,6 +337,7 @@ html.dark .stu.ts .snb{background:#3a3210;box-shadow:inset 0 0 0 2px #a07c14}.st
 .pfc{display:inline-block;font:800 24px/1.2 ui-monospace,monospace;letter-spacing:.08em;margin:0 4px;padding:2px 8px;border-radius:8px;background:#fff}
 .logr{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2);font-size:14px;line-height:1.35}.logr b{white-space:nowrap}.logr small{opacity:.7}
 .hday{display:flex;gap:8px;align-items:stretch}.hdoff{padding:14px;margin-bottom:8px}.hnav{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px;font-size:13.5px}.hnav .lnk,.hpast .lnk{color:var(--mut,#64748b);text-decoration:none;font-weight:600;background:none;border:0;font:inherit;cursor:pointer;padding:4px 0}.hnav .hnx{color:var(--live)}.hpast{text-align:center;margin:0 0 6px;font-size:13.5px}.hswipe{touch-action:pan-y}.hswipe.inr{animation:hsr .25s ease}.hswipe.inl{animation:hsl .25s ease}@keyframes hsr{from{opacity:0;transform:translateX(40px)}}@keyframes hsl{from{opacity:0;transform:translateX(-40px)}}.hdate[onclick]{cursor:pointer}.hday.red .hdate span{color:var(--live)!important}.hday.red .hdate{background:color-mix(in srgb,var(--live) 13%,transparent)!important;box-shadow:inset -3px 0 0 var(--live)!important}.hdcs{flex:1;min-width:0}.hdate{flex:none;width:30px;display:flex;align-items:flex-start;justify-content:center;padding:12px 0;margin-bottom:8px;border-radius:12px;background:color-mix(in srgb,var(--y) 16%,transparent);box-shadow:inset -3px 0 0 var(--y)}.hdate span{position:sticky;top:12px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-family:var(--cd);font-stretch:condensed;font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--y)}.hdate b{font-size:19px}html:not(.dark) .hdate span{color:#a16207}html:not(.dark) .hdate{background:#fef9c3;box-shadow:inset -3px 0 0 #eab308}
+.pendb{display:none}.pendb.on{display:block;position:sticky;top:0;z-index:40;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#dc2626;color:#fff;font-size:14px;box-shadow:0 4px 14px rgba(220,38,38,.35)}.pendb small{display:block;font-size:12px;opacity:.92;margin-top:2px}.pendl{margin:10px 0;font-size:13.5px;line-height:1.6;max-height:40vh;overflow:auto}
 .logo{height:48px;width:auto;flex:none;display:block;background:#fff;border-radius:10px;padding:3px 6px;box-sizing:border-box}
 @media (max-width:400px){.logo{height:46px}}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;width:min(92vw,460px);box-sizing:border-box}
@@ -1118,6 +1119,7 @@ html.dark .mt .tapt2{color:#93c5fd}
   <div class="hright"><span id="h_status" class="pill"></span><span id="h_prof"></span></div>
   <nav id="h_strip" aria-label="Dates des rencontres"></nav>
 </header>
+<div id="pendb" class="pendb" role="status" aria-live="polite"></div>
 <main id="app"><div class="empty">Chargement…</div></main>
 <nav id="bnav" class="bnav" aria-label="Navigation"></nav>
 <div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
@@ -3134,6 +3136,33 @@ function logDesc(b, a){ // résumé lisible d'une modification de compétition
   if (!!a.closed!==!!b.closed) out.push(a.closed ? 'Clôture' : 'Réouverture');
   return out.join(' · '); }
 
+/* ======================= SAISIES EN ATTENTE (réseau coupé) =======================
+   Firebase garde les modifications en mémoire et les envoie au retour du réseau, mais elles sont perdues si l'appli
+   est fermée avant. On compte ce qui n'est pas encore confirmé, on l'affiche en rouge, on prévient avant de fermer
+   et, si l'appli a été fermée quand même, on liste au redémarrage ce qu'il faut vérifier. */
+const PEND = {
+  n:0, list:{}, seq:0, was:false, t0:0,
+  track(desc, pr){ const k=++this.seq; this.n++; this.list[k]={d:desc||'Modification', t:Date.now()}; this.save(); this.show();
+    const done=()=>{ this.n--; delete this.list[k]; this.save(); this.show(); };
+    return Promise.resolve(pr).then(v=>{ done(); return v; }, e=>{ done(); throw e; }); },
+  save(){ try { const v=Object.values(this.list); if (v.length) localStorage.setItem('rv_pend', JSON.stringify(v)); else localStorage.removeItem('rv_pend'); } catch(e){} },
+  off(){ return Store.mode==='online' && Store.teacher && Store.connected===false; },
+  show(){ clearTimeout(this.tm); const b=$('#pendb'); if (!b) return;
+    const off=this.off(), slow=this.n>0 && this.t0 && Date.now()-this.t0>4000;
+    if (this.n>0 && !this.t0) this.t0=Date.now(); if (!this.n) this.t0=0;
+    if (off || slow){ this.was=true; b.className='pendb on';
+      b.innerHTML = off ? `📡 <b>Hors connexion</b>${this.n?` · <b>${this.n}</b> saisie${this.n>1?'s':''} en attente`:''}<small>${this.n?'Elles partiront dès le retour du réseau. Ne fermez pas l’appli.':'Vos saisies seront gardées et envoyées au retour du réseau. Ne fermez pas l’appli.'}</small>`
+        : `⏳ <b>Envoi en cours…</b> · ${this.n} saisie${this.n>1?'s':''}<small>Réseau lent : ne fermez pas l’appli.</small>`; }
+    else { b.className='pendb'; if (this.was && !this.n && Store.connected){ this.was=false; toast('✔ Connexion retrouvée : tout est envoyé'); } }
+    if (this.n>0 || off) this.tm=setTimeout(()=>this.show(), 1500); },
+  check(){ let v=[]; try { v=JSON.parse(localStorage.getItem('rv_pend')||'[]'); } catch(e){} if (!v.length) return; localStorage.removeItem('rv_pend');
+    openModal(`<h3>⚠️ Saisies à vérifier</h3><div class="meta">L’appli a été fermée alors que ${v.length>1?'ces saisies n’étaient':'cette saisie n’était'} pas encore confirmée${v.length>1?'s':''} (réseau coupé). Vérifiez ${v.length>1?'qu’elles apparaissent':'qu’elle apparaît'} bien, sinon refaites-la${v.length>1?'s':''}.</div>
+      <div class="pendl">${v.map(x=>`<div>${esc(new Date(x.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))} · ${esc(x.d)}</div>`).join('')}</div>
+      <div class="btns"><button class="btn" onclick="closeModal()">Compris</button></div>`); }
+};
+window.addEventListener('beforeunload', e=>{ if (PEND.n>0){ e.preventDefault(); e.returnValue=''; return ''; } });
+window.addEventListener('offline', ()=>PEND.show()); window.addEventListener('online', ()=>PEND.show());
+
 /* ======================= STOCKAGE ======================= */
 const LS_KEY = 'rencontres_v2'; // v2 : départ à vide (plus de rencontres d'exemple)
 const Store = {
@@ -3258,12 +3287,12 @@ const Store = {
     this._q.on('value', snap => { this.comps = this.parse(snap.val()); this.ready = true; this.emit(); },
       err => toast('Lecture impossible : ' + err.message));
     this._conn = db.ref('.info/connected');
-    this._conn.on('value', s => { this.connected = !!s.val(); renderStatus(); });
+    this._conn.on('value', s => { this.connected = !!s.val(); renderStatus(); PEND.show(); });
     if (!this._authWatch) {
       this._authWatch = true;
       firebase.auth().onAuthStateChanged(u => {
         if (this.mode !== 'online') return;
-        this.teacher = !!u; this.loadMe(u);
+        this.teacher = !!u; this.loadMe(u); if (u) setTimeout(()=>PEND.check(), 1500);
         if (!u) this.stopLive(); // déconnexion : on repasse en lecture périodique
         this.emit();
       });
@@ -3289,7 +3318,7 @@ const Store = {
     c.updated = Date.now();
     if (this.mode === 'demo') { this.loadLocal(); if (this.comps[c.id]) return false; this.comps[c.id] = c; this.saveLocal(); this.emit(); return true; }
     if (this.mode !== 'online') { await this.readOnly(); return false; }
-    const r = await this.ref.child(c.id).transaction(cur => cur === null ? this.pack(c) : undefined);
+    const r = await PEND.track((c.titre||c.sport||'Rencontre')+' : création', this.ref.child(c.id).transaction(cur => cur === null ? this.pack(c) : undefined));
     if (r && r.committed) this.bump();
     return !!(r && r.committed);
   },
@@ -3300,17 +3329,18 @@ const Store = {
       const b0 = JSON.parse(JSON.stringify(c)); fn(c); c.updated = Date.now(); this.saveLocal(); this.emit(); LOG.add(id, c.date, logDesc(b0, c)); return Promise.resolve();
     }
     if (this.mode !== 'online') return this.readOnly();
-    let b0=null, a0=null;
-    return this.ref.child(id).transaction(cur => {
+    let b0=null, a0=null, pd='';
+    try { const x=this.comps[id]; if (x){ const y=JSON.parse(JSON.stringify(x)), z=JSON.parse(JSON.stringify(x)); fn(z); pd=(x.titre||x.sport||'')+' : '+(logDesc(y,z)||'modification'); } } catch(e){}
+    return PEND.track(pd, this.ref.child(id).transaction(cur => {
       if (cur === null) return null;
       const c = JSON.parse(cur.json); b0 = JSON.parse(cur.json); fn(c); c.updated = Date.now(); a0 = c; return this.pack(c);
-    }).then(r => { this.bump(); if (r && r.committed && a0) LOG.add(id, a0.date, logDesc(b0, a0)); return r; }).catch(e => toast('Échec de l’enregistrement : ' + e.message));
+    }).then(r => { this.bump(); if (r && r.committed && a0) LOG.add(id, a0.date, logDesc(b0, a0)); return r; })).catch(e => toast('Échec de l’enregistrement : ' + e.message));
   },
   put(c){
     c.updated = Date.now();
     if (this.mode === 'demo') { this.loadLocal(); this.comps[c.id] = c; this.saveLocal(); this.emit(); return Promise.resolve(); }
     if (this.mode !== 'online') return this.readOnly();
-    return this.ref.child(c.id).set(this.pack(c)).then(() => this.bump()).catch(e => toast('Échec : ' + e.message));
+    return PEND.track((c.titre||c.sport||'Rencontre')+' : enregistrement', this.ref.child(c.id).set(this.pack(c))).then(() => this.bump()).catch(e => toast('Échec : ' + e.message));
   },
   remove(id){
     if (/^f_/.test(id)) fData.del(id);
