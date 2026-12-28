@@ -6778,6 +6778,7 @@ const A = {
   loginCommon(){
     openModal(`<h3>🔒 Mot de passe commun</h3><div class="meta">Pour la gestion des comptes. Les saisies faites ainsi sont signées « Compte commun ».</div>
       <input class="in" type="password" id="pwc" style="margin-top:10px" onkeydown="if(event.key==='Enter')A.doLoginCommon()">
+      <div class="hint" style="margin-top:6px">L’ancien mot de passe et le nouveau code commun à 4 chiffres fonctionnent tous les deux.</div>
       <div class="btns"><button class="btn s" onclick="A.login()">‹ Retour</button><button class="btn" onclick="A.doLoginCommon()">Se connecter</button></div>`);
     setTimeout(()=>$('#pwc')&&$('#pwc').focus(),50); },
   async doLoginCommon(){ try { await Store.login($('#pwc').value, null); lsSet('rv_profdevice','1'); closeModal(); toast('Connecté (compte commun)'); render(true); } catch(e){ console.warn(e); toast('Mot de passe incorrect'); } },
@@ -6790,7 +6791,8 @@ const A = {
       <label class="f" for="rg_n">Nom</label><input id="rg_n" class="in" maxlength="20" autocomplete="family-name" autocapitalize="words" value="${esc(no.join(' '))}" ${old?'readonly':''}>
       <label class="f" for="rg_c">Mot de passe commun</label><input id="rg_c" class="in" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')A.regStep('${esc(rep||'')}')">
       ${Store.mode==='demo'?`<div class="hint" style="margin-top:6px">Démo : mot de passe commun ${esc(CONFIG.demoPin)}</div>`:''}
-      <div class="btns"><button class="btn s" onclick="${(PROFS.sorted().length)?'A.login()':'closeModal()'}">‹ Retour</button><button class="btn ok" onclick="A.regStep('${esc(rep||'')}')">Continuer</button></div>`);
+      <div class="btns"><button class="btn s" onclick="${(PROFS.sorted().length)?'A.login()':'closeModal()'}">‹ Retour</button><button class="btn ok" onclick="A.regStep('${esc(rep||'')}')">Continuer</button></div>
+      <div class="lgx"><button class="lnk sm" onclick="A.loginCommon()">Mot de passe commun (gestion)</button></div>`);
     setTimeout(()=>{ const i=$(old?'#rg_c':'#rg_p'); if (i) i.focus(); },60); },
   async regStep(rep){
     const cap=x=>x.trim().replace(/\s+/g,' ').replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
@@ -6813,7 +6815,7 @@ const A = {
   async regDone(){ const R=A._reg; if (!R) return closeModal(); const a=$('#pn1').value.trim(), b=$('#pn2').value.trim(); if (!A.pin4Ok(a,b)) return;
     try { toast('Création de votre compte…'); const id=await PROFS.register(R.n, R.c, a, R.rep); A._reg=null;
       await Store.login(a, id); lsSet('rv_profdevice','1'); lsSet('rv_lastp', id); closeModal(); toast(`✔ Bienvenue ${firstN(R.n)} : votre code est enregistré`); render(true); }
-    catch(e){ console.warn(e); toast(e.message==='INSCRIPTION'?'Firebase refuse la création : activez l’inscription (voir LANCEMENT.md)':e.message==='COMMUN'?'Mot de passe commun incorrect':'Échec : '+(e.message||e)); } },
+    catch(e){ console.warn(e); toast(e.message==='INSCRIPTION'?'Firebase refuse la création : activez l’inscription (voir LANCEMENT.md)':e.message==='COMMUN'?'Mot de passe commun incorrect':/permission/i.test(e.code||e.message||'')?'Firebase refuse : les nouvelles règles ne sont pas publiées (étape 2)':'Échec : '+(e.code||e.message||e)); } },
   async logout(){ closeModal(); await Store.logout(); toast('Déconnecté'); render(true); },
   acct(){ const me=Store.me||{n:'Enseignant'};
     openModal(`<h3>✅ ${esc(me.legacy?'Compte commun':me.n)}</h3><div class="meta">${me.legacy?'Connexion avec le mot de passe commun (transition).':'Vos saisies et corrections sont enregistrées à votre nom.'}</div>
@@ -6823,14 +6825,18 @@ const A = {
         <button class="btn" onclick="A.logout()">Se déconnecter</button>
         <button class="btn s" onclick="closeModal()">Fermer</button></div>`); },
   comAsk(){ openModal(`<h3>🔑 Mot de passe commun</h3><div class="meta">Nouveau mot de passe commun à 4 chiffres, celui que les enseignants taperont pour s’inscrire. Les appareils déjà connectés le restent.</div>
+      <label class="f" for="pn0">Mot de passe commun actuel</label><input class="in" id="pn0" type="password" autocomplete="off">
       <label class="f" for="pn1">Nouveau code commun</label><input class="in" id="pn1" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
       <label class="f" for="pn2">Encore une fois</label><input class="in" id="pn2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" onkeydown="if(event.key==='Enter')A.comSave()">
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn ok" onclick="A.comSave()">✔ Enregistrer</button></div>`); setTimeout(()=>$('#pn1')&&$('#pn1').focus(),60); },
   async comSave(){ const a=$('#pn1').value.trim(), b=$('#pn2').value.trim();
     if (!/^\d{4}$/.test(a)) return toast('4 chiffres, s’il vous plaît'); if (a!==b) return toast('Les deux codes sont différents');
     if (Store.mode==='demo'){ closeModal(); return toast('Démo : le mot de passe commun reste '+CONFIG.demoPin); }
-    try { await firebase.auth().currentUser.updatePassword(comPw(a)); closeModal(); toast('✔ Mot de passe commun changé'); }
-    catch(e){ console.warn(e); toast(/recent-login/.test(e.code||'')?'Par sécurité : déconnectez-vous, reconnectez-vous puis recommencez':'Échec : '+(e.message||e)); } },
+    const old=$('#pn0').value; if (!old) return toast('Tapez le mot de passe commun actuel');
+    try { const u=firebase.auth().currentUser, E=firebase.auth.EmailAuthProvider;
+      try { await u.reauthenticateWithCredential(E.credential(u.email, old)); } catch(e){ if (/too-many/.test(e.code||'')) throw e; await u.reauthenticateWithCredential(E.credential(u.email, comPw(old))); }
+      await u.updatePassword(comPw(a)); closeModal(); toast('✔ Mot de passe commun changé : '+a+' fonctionne maintenant'); }
+    catch(e){ console.warn(e); toast(/wrong-password|invalid-credential|invalid-login/.test(e.code||'')?'Mot de passe actuel incorrect':/too-many/.test(e.code||'')?'Trop d’essais : patientez quelques minutes':'Échec : '+(e.code||e.message||e)); } },
   pinAsk(chg){ if (!Store.me || Store.me.legacy) return;
     openModal(`<h3>🔑 ${chg?'Changer mon code':'Choisissez votre code'}</h3>
       <div class="meta">${chg?'':'Bienvenue '+esc(firstN(Store.me.n))+' ! '}4 chiffres, que vous retiendrez. Il sert à vous connecter et signe vos saisies.</div>
