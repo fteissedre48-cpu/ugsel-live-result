@@ -3922,11 +3922,11 @@ function ensuiteRow(d){
   return `<a class="eu" href="#" data-d="${d}" onclick="event.preventDefault();A.hOpen('${d}')"><b>${esc(lbl)}</b>${mvTo(d)?'<span class="chip mvc">report</span>':''}<span class="eui">${[...new Set(its.map(o=>itIco(o.it)))].slice(0,4).join(' ')}</span><span class="eut">${esc(its.map(o=>o.it.l+(o.it.cats&&o.it.cats.length&&!o.it.cats.includes('TC')?' '+o.it.cats.join('·'):'')).join(' · '))}</span>${live?'<span class="chip lv">●</span>':''}</a>`;
 }
 function dayBlock(d, red){ // une journée : date verticale (rouge = aujourd'hui / prochaine, jaune = les autres) + ses activités
-  const dt=D12(d), its=dayItems(d), j=journee(d), long=its.length>1;
+  const dt=D12(d), its=dayItems(d), j=journee(d), long=its.length>2; // 1-2 activités : date courte, pour ne pas dépasser la hauteur des cartes
   const wd=dt.toLocaleDateString('fr-FR',{weekday:long?'long':'short'}).replace('.',''), mo=dt.toLocaleDateString('fr-FR',{month:long?'long':'short'}).replace('.','');
   let h=mvTo(d) ? `<div class="hd5"><span class="chip mvc">↪ report · initialement le ${esc(new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</span></div>` : '';
   const body = its.length ? its.map(o=>homeCard(d,o)).join('') : `<div class="empty hdoff">${j.off?'🏖 '+esc(j.off):rienTxt()+'.'}</div>`;
-  h+=`<div class="hday ${red?'red':''}"><div class="hdate" aria-label="${esc(fullDate(d))}" ${red?'':`onclick="A.hOpen('${d}')" title="Replier"`}><span>${esc(dd(d)===todayISO()?"Aujourd'hui":wd)} <b>${dt.getDate()}</b> ${esc(mo)}</span></div><div class="hdcs">${body}</div></div>`;
+  h+=`<div class="hday ${red?'red':''}"><div class="hdate" aria-label="${esc(fullDate(d))}" ${red?'':`onclick="A.hOpen('${d}')" title="Replier"`}><span>${its.length>1||dd(d)===todayISO()?esc(dd(d)===todayISO()?(long?"Aujourd'hui":'Auj.'):wd)+' ':''}<b>${dt.getDate()}</b> ${esc(mo)}</span></div><div class="hdcs">${body}</div></div>`;
   if (jClosed(d)) h+=`<div class="hint">🏁 Journée clôturée</div>`;
   return h; }
 var HOPEN=new Set(), HFOCUS=null;
