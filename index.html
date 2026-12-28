@@ -2970,6 +2970,8 @@ const hm = m => { m = Math.round(m); return String(Math.floor(m/60)%24).padStart
 const nowMin = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes() + d.getSeconds()/60; };
 const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const todayISO = () => iso(new Date());
+// journée « prioritaire » (en rouge sur l'accueil) : elle le reste jusqu'au lendemain 10 h
+const refISO = () => { const n=new Date(); if (n.getHours()<10) n.setDate(n.getDate()-1); return iso(n); };
 const nextWed = () => { const d = new Date(); d.setDate(d.getDate() + (3 - d.getDay() + 7) % 7); return iso(d); };
 // journées reportées : la journée garde sa clé (date d'origine), on affiche la nouvelle date
 const mvTo = d => { const m=(typeof Store!=='undefined'&&Store.comps||{})['mv_'+d]; return m&&m.to&&m.to!==d ? m.to : null; };
@@ -3804,7 +3806,7 @@ function renderHeader(){ requestAnimationFrame(()=>{ const t=document.querySelec
 }
 const itCol = it => (SPORTS[it.sp]||{}).c || hlOf(it).fg;
 const liveCount = () => Object.values(Store.comps).filter(c=>(c.kind==='match'||c.kind==='perf') && dd(c.date)===todayISO() && compute(c).state==='encours').length;
-function nextDay(){ const t=todayISO(); return allDates().find(d=>dd(d)>=t && !(journee(d).off && !compsOn(d).length)) || null; }
+function nextDay(){ const t=refISO(); return allDates().find(d=>dd(d)>=t && !(journee(d).off && !compsOn(d).length)) || null; }
 
 // clôture d'une journée : document partagé 'J'+date ; correction possible avec le code (déverrouillage sur cet appareil)
 const jId = d => 'J'+d, jClosed = d => !!(d && (Store.comps[jId(d)]||{}).closed), UNLOCK = {};
@@ -3973,7 +3975,7 @@ function dayBlock(d, red){ // une journée : date verticale (rouge = aujourd'hui
   return h; }
 var HOPEN=new Set(), HFOCUS=null;
 function viewHome(sel){
-  const t=todayISO(), dates=allDates(), nx=nextDay();
+  const t=refISO(), dates=allDates(), nx=nextDay();
   if (sel && sel!==nx){ HOPEN.clear(); HOPEN.add(sel); HFOCUS=sel; if (dd(sel)<t) showPast=true; }
   const past=dates.filter(d=>dd(d)<t), fut=dates.filter(d=>dd(d)>=t);
   let h='';
