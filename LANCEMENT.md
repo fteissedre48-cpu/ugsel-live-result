@@ -74,6 +74,8 @@ Avec un téléphone **prof**, un téléphone **élève 1** et un téléphone **�
 
 Note ce qui coince (capture d'écran si possible) et on corrige.
 
+> **Mise à jour du 28/12/2026 :** recoller `database.rules.json` dans Realtime Database → Règles → Publier (suivi des connexions, compte commun sans droits d'administration).
+
 ## Étape 5 · Comptes personnels des enseignants (code à 4 chiffres)
 
 **Principe :** chaque enseignant s'inscrit lui-même avec son prénom, son nom et le **mot de passe commun à 4 chiffres** (communiqué de vive voix, jamais écrit ici : ce dépôt est public), puis choisit **son code à 4 chiffres** (deux fois). Ensuite il se connecte avec son nom + son code. **Les opérations délicates** (supprimer un match, retirer une équipe, rouvrir ou corriger une journée clôturée…) lui redemandent **son** code. Tout est signé en petit sous l'élément (« supprimé par… », « retirée par… », « Validé par… », « corrigé par… ») et le **📜 Journal** (jour › « Qui a saisi quoi ? ») garde qui a fait quoi, à quelle heure.
@@ -84,7 +86,7 @@ Note ce qui coince (capture d'écran si possible) et on corrige.
 3. Dans l'appli (?prof) : 🔒 Enseignant › « Mot de passe commun (gestion) » › **l'ancien** mot de passe commun › ✅ › **🔑 Changer le mot de passe commun** › le nouveau code à 4 chiffres, deux fois. Se déconnecter.
 
 **Dans l'appli :**
-- **Toi en premier** : 🔒 Enseignant › « Première connexion : je m'inscris » › prénom, nom, code commun, puis ton code. **Le tout premier inscrit devient administrateur** (✅ › 👥 Gérer les enseignants : retirer un compte, donner les droits d'admin).
+- **Toi en premier** : 🔒 Enseignant › « Première connexion : je m'inscris » › prénom, nom, code commun, puis ton code. **Le tout premier inscrit devient administrateur** (✅ › 👥 Gérer les enseignants : qui utilise l'appli et quand, retirer un compte, donner les droits d'admin). Seuls les administrateurs voient cet écran.
 - **Chaque collègue** fait pareil. Rien à préparer.
 - **Code oublié** : 🔒 Enseignant › choisir son nom › « 🔑 Code oublié » › code commun › nouveau code.
 
