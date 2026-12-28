@@ -329,7 +329,7 @@ html.dark .stu.ts .snb{background:#3a3210;box-shadow:inset 0 0 0 2px #a07c14}.st
 .back:active{transform:scale(.97);background:#d6e2fb}
 .bk{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}.brand .bt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pfsum{margin:8px 0 0;font-size:14px}.seen{display:block;margin-top:2px}.seen.ok{color:#16a34a}.seen.mid{color:#d97706}.seen.old{color:#94a3b8}.lgx{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(127,127,127,.25)}.lgx .lnk{background:none;border:0;padding:2px 0;color:var(--acc,#2563eb);font:inherit;font-size:14.5px;text-decoration:underline;cursor:pointer}.lgx .lnk.sm{font-size:12.5px;opacity:.7}.pfl{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.pfsum{margin:8px 0 0;font-size:14px}.seen{display:block;margin-top:2px}.seen.ok{color:#16a34a}.seen.mid{color:#d97706}.seen.old{color:#94a3b8}.qrfam{text-align:center}.qrfam h2{margin-bottom:6px}.qrfl{font-size:15px;line-height:1.45;margin:0 auto 12px;max-width:420px}.qrfs{font-size:13px;opacity:.75;margin:10px 0 0}.qradm{margin-top:22px;padding:12px;border-radius:14px;border:1px dashed #b91c1c}.qradm summary{cursor:pointer;font-weight:700;color:#b91c1c}@media print{.qradm,.back,.btns,.hint,#bnav,header.top{display:none!important}}.lgx{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(127,127,127,.25)}.lgx .lnk{background:none;border:0;padding:2px 0;color:var(--acc,#2563eb);font:inherit;font-size:14.5px;text-decoration:underline;cursor:pointer}.lgx .lnk.sm{font-size:12.5px;opacity:.7}.pfl{margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .pfr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--card,rgba(127,127,127,.08))}
 .pfr small{display:block;opacity:.7;font-size:12.5px}.pfb{display:flex;flex-wrap:wrap;gap:6px}
 .pfok{margin-top:12px;padding:12px 14px;border-radius:12px;background:#dcfce7;color:#14532d;line-height:1.4}.pfok small{display:block;opacity:.8}
@@ -4209,18 +4209,21 @@ function viewBus(){
 }
 
 function viewQR(){
-  const url=location.origin+location.pathname, urlE=url+'?eleve';
-  return `<a href="#/" class="back"><svg class="bk" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Retour</a><h2>📱 QR code pour les élèves</h2>
+  const url=location.origin+location.pathname, urlE=url+'?eleve', adm=!!(Store.teacher && Store.me && Store.me.adm);
+  return `<a href="#/" class="back"><svg class="bk" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Retour</a>
+  <div class="qrfam"><h2>📱 Suivre le live UGSEL Lozère</h2>
+  <p class="qrfl">Ce QR code est destiné aux <b>familles, parents et élèves</b>. Il permet de suivre <b>en direct</b> les rencontres : calendrier, scores, résultats et classements.</p>
   <div class="qr" id="qr"></div>
-  <div class="box" style="margin-top:10px"><div class="meta">Lien élèves (lecture seule) :</div><b style="word-break:break-all">${esc(urlE)}</b>
-  <div class="btns"><button class="btn s" onclick="A.copy('${esc(urlE)}')">Copier le lien</button><a class="btn s" href="${esc(urlE)}" target="_blank" rel="noopener">👀 Voir comme un élève</a><button class="btn s" onclick="window.print()">Imprimer</button></div>
-  <div class="hint">Version élèves : calendrier, direct et classements uniquement. <b>Aucun bouton enseignant</b>, même sur un téléphone déjà connecté.</div></div>
-  ${Store.teacher||profDevice()?`<h2 style="margin-top:22px">🔒 QR code enseignants</h2>
+  <p class="qrfs">Scannez avec l’appareil photo du téléphone. Aucune inscription, rien à installer.</p></div>
+  <div class="box" style="margin-top:10px"><div class="meta">Lien à partager (ENT, mail, réseaux sociaux) :</div><b style="word-break:break-all">${esc(urlE)}</b>
+  <div class="btns"><button class="btn s" onclick="A.copy('${esc(urlE)}')">Copier le lien</button><a class="btn s" href="${esc(urlE)}" target="_blank" rel="noopener">👀 Voir comme une famille</a><button class="btn s" onclick="window.print()">🖨 Imprimer</button></div>
+  <div class="hint">Lecture seule : aucun bouton enseignant, même sur un téléphone déjà connecté.</div></div>
+  ${adm?`<details class="qradm"><summary>🔒 QR code enseignants · réservé à l’administrateur</summary>
+  <div class="hint" style="margin:8px 0">Visible par vous seul. À transmettre vous-même aux collègues concernés (jamais affiché devant les élèves) : ils s’inscrivent ensuite avec le mot de passe commun.</div>
   <div class="qr qrp" id="qr2"></div>
-  <div class="box" style="margin-top:10px"><div class="meta">Lien enseignants (avec connexion par code) :</div><b style="word-break:break-all">${esc(url)}?prof</b>
-  <div class="btns"><button class="btn s" onclick="A.copy('${esc(url)}?prof')">Copier le lien</button></div>
-  <div class="warn">À ne pas afficher devant les élèves. Un téléphone ouvert une fois avec ce lien garde le bouton « Enseignant ».</div></div>`:''}
-  ${location.protocol==='file:'||Store.mode==='demo'?`<div class="warn">⚠️ Démo : ce QR code pointe vers ce fichier ou cet appareil. Il fonctionnera pour les élèves une fois l’application mise en ligne (Firebase).</div>`:''}`;
+  <div class="box" style="margin-top:10px"><div class="meta">Lien enseignants :</div><b style="word-break:break-all">${esc(url)}?prof</b>
+  <div class="btns"><button class="btn s" onclick="A.copy('${esc(url)}?prof')">Copier le lien</button></div></div></details>`:''}
+  ${location.protocol==='file:'||Store.mode==='demo'?`<div class="warn">⚠️ Démo : ce QR code pointe vers ce fichier ou cet appareil. Il fonctionnera une fois l’application en ligne.</div>`:''}`;
 }
 function drawQR(){
   const url=location.origin+location.pathname, box=$('#qr');
