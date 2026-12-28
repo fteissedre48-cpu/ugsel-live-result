@@ -336,7 +336,7 @@ html.dark .stu.ts .snb{background:#3a3210;box-shadow:inset 0 0 0 2px #a07c14}.st
 .pfok{margin-top:12px;padding:12px 14px;border-radius:12px;background:#dcfce7;color:#14532d;line-height:1.4}.pfok small{display:block;opacity:.8}
 .pfc{display:inline-block;font:800 24px/1.2 ui-monospace,monospace;letter-spacing:.08em;margin:0 4px;padding:2px 8px;border-radius:8px;background:#fff}
 .logr{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2);font-size:14px;line-height:1.35}.logr b{white-space:nowrap}.logr small{opacity:.7}
-.hday{display:flex;gap:8px;align-items:stretch}.hdcs{flex:1;min-width:0}.hdate{flex:none;width:30px;display:flex;align-items:flex-start;justify-content:center;padding:12px 0;margin-bottom:8px;border-radius:12px;background:color-mix(in srgb,var(--y) 16%,transparent);box-shadow:inset -3px 0 0 var(--y)}.hdate span{position:sticky;top:12px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-family:var(--cd);font-stretch:condensed;font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--y)}.hdate b{font-size:19px}html:not(.dark) .hdate span{color:#a16207}html:not(.dark) .hdate{background:#fef9c3;box-shadow:inset -3px 0 0 #eab308}
+.hday{display:flex;gap:8px;align-items:stretch}.hdoff{padding:14px;margin-bottom:8px}.hnav{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px;font-size:13.5px}.hnav .lnk,.hpast .lnk{color:var(--mut,#64748b);text-decoration:none;font-weight:600;background:none;border:0;font:inherit;cursor:pointer;padding:4px 0}.hnav .hnx{color:var(--live)}.hpast{text-align:center;margin:0 0 6px;font-size:13.5px}.hswipe{touch-action:pan-y}.hswipe.inr{animation:hsr .25s ease}.hswipe.inl{animation:hsl .25s ease}@keyframes hsr{from{opacity:0;transform:translateX(40px)}}@keyframes hsl{from{opacity:0;transform:translateX(-40px)}}.hday.red .hdate span{color:var(--live)!important}.hday.red .hdate{background:color-mix(in srgb,var(--live) 13%,transparent)!important;box-shadow:inset -3px 0 0 var(--live)!important}.hdcs{flex:1;min-width:0}.hdate{flex:none;width:30px;display:flex;align-items:flex-start;justify-content:center;padding:12px 0;margin-bottom:8px;border-radius:12px;background:color-mix(in srgb,var(--y) 16%,transparent);box-shadow:inset -3px 0 0 var(--y)}.hdate span{position:sticky;top:12px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-family:var(--cd);font-stretch:condensed;font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--y)}.hdate b{font-size:19px}html:not(.dark) .hdate span{color:#a16207}html:not(.dark) .hdate{background:#fef9c3;box-shadow:inset -3px 0 0 #eab308}
 .logo{height:48px;width:auto;flex:none;display:block;background:#fff;border-radius:10px;padding:3px 6px;box-sizing:border-box}
 @media (max-width:400px){.logo{height:46px}}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;width:min(92vw,460px);box-sizing:border-box}
@@ -3737,7 +3737,7 @@ function renderHeader(){ requestAnimationFrame(()=>{ const t=document.querySelec
     + (Store.teacher ? `<button class="hbtn tvb" onclick="A.tvOpen()" title="Diffuser sur un vidéoprojecteur / une TV" aria-label="Diffuser sur un vidéoprojecteur ou une TV">📽</button>` : '')
     + `<button class="hbtn thm" onclick="A.theme()" aria-label="Mode ${themeOn()?'clair':'sombre'}" title="Mode ${themeOn()?'clair':'sombre'}">${themeOn()?'☀️':'🌙'}</button>`;
   // ruban de dates : accueil et journée seulement (préparation et inscriptions gardent toute la hauteur)
-  const st=$('#h_strip'), show=['home','d','j'].includes(r.v) && Store.ready;
+  const st=$('#h_strip'), show=false; // ruban de dates remplacé par la date verticale de l'accueil
   $('header.top').classList.toggle('hs', show);
   if (!show){ st.innerHTML=''; } else {
     const t=todayISO(), dates=allDates(), nx=nextDay(), sel = r.v==='home' ? nx : r.id, keep=st.scrollLeft, wasEmpty=!st.children.length;
@@ -3772,7 +3772,7 @@ function lockBar(d, cid){ const j=Store.comps[jId(d)]||{}, when=j.at?new Date(j.
   return UNLOCK[d] ? `<div class="lockb open">✏️ Correction en cours (journée clôturée ${when?'le '+when:''}${j.closedBy?' par '+esc(j.closedBy):''}). <button class="btn sm" onclick="A.relock('${d}')">🔒 Reverrouiller</button></div>`
     : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs. <button class="btn sm s" onclick="A.unlockDay('${d}')">✏️ Corriger (code)</button> <button class="btn sm ok" onclick="${cid?`A.socComp('${cid}')`:`A.socDay('${d}')`}">📸 Réseaux sociaux</button></div>`; }
 // clôture d'une activité (rencontre) : résultats définitifs, correction avec le code
-let LOCKR=false;
+let LOCKR=false, HSLIDE=0;
 function cLockBar(c){ const when=(c.closedAt?new Date(c.closedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+new Date(c.closedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'')+(c.closedBy?' par '+esc(c.closedBy):'');
   return UNLOCK[c.id] ? `<div class="lockb open">✏️ Correction en cours (clôturée${when?' le '+when:''}). <button class="btn sm" onclick="A.relockComp('${c.id}')">🔒 Reverrouiller</button></div>`
     : `<div class="lockb">🏁 Journée clôturée${when?' le '+when:''} : résultats définitifs.<div class="btns"><button class="btn sm s" onclick="A.unlockComp('${c.id}')">✏️ Corriger (code)</button><button class="btn sm s" onclick="A.reopenComp('${c.id}')">↩️ Rouvrir</button><button class="btn sm ok" onclick="A.socComp('${c.id}')">📸 Réseaux sociaux</button></div></div>`; }
@@ -3800,6 +3800,7 @@ function render(force){
   else if (r.v==='d' && /^\d{4}-\d\d-\d\d$/.test(r.id||'')) h=viewHome(r.id);
   else h=viewHome();
   $('#app').innerHTML=h;
+  if (HSLIDE){ const z=$('.hswipe'); if (z) z.classList.add(HSLIDE>0?'inr':'inl'); HSLIDE=0; }
   if (FLIP) flipRun();
   if (r.v==='insc') A.iPasteLbl();
   if (r.v==='qr') drawQR();
@@ -3915,33 +3916,43 @@ function homeCard(d, o){
 }
 function ensuiteRow(d){
   const dt=D12(d), j=journee(d), its=dayItems(d), lbl=`${dt.getDate()} ${dt.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')}`;
-  if (!its.length) return `<a class="eu off" href="#/j/${d}"><b>${esc(lbl)}</b><span class="eut">${j.off?'🏖 '+esc(j.off):rienTxt()}</span></a>`;
+  if (!its.length) return `<a class="eu off" href="#/d/${d}"><b>${esc(lbl)}</b><span class="eut">${j.off?'🏖 '+esc(j.off):rienTxt()}</span></a>`;
   const live=its.some(o=>!o.c && itState(d,o.it,o.i)==='live');
-  return `<a class="eu" href="#/j/${d}"><b>${esc(lbl)}</b>${mvTo(d)?'<span class="chip mvc">report</span>':''}<span class="eui">${[...new Set(its.map(o=>itIco(o.it)))].slice(0,4).join(' ')}</span><span class="eut">${esc(its.map(o=>o.it.l+(o.it.cats&&o.it.cats.length&&!o.it.cats.includes('TC')?' '+o.it.cats.join('·'):'')).join(' · '))}</span>${live?'<span class="chip lv">●</span>':''}</a>`;
+  return `<a class="eu" href="#/d/${d}"><b>${esc(lbl)}</b>${mvTo(d)?'<span class="chip mvc">report</span>':''}<span class="eui">${[...new Set(its.map(o=>itIco(o.it)))].slice(0,4).join(' ')}</span><span class="eut">${esc(its.map(o=>o.it.l+(o.it.cats&&o.it.cats.length&&!o.it.cats.includes('TC')?' '+o.it.cats.join('·'):'')).join(' · '))}</span>${live?'<span class="chip lv">●</span>':''}</a>`;
 }
+function dayBlock(d, red){ // une journée : date verticale (rouge = aujourd'hui / prochaine, jaune = les autres) + ses activités
+  const dt=D12(d), its=dayItems(d), j=journee(d), long=its.length>1;
+  const wd=dt.toLocaleDateString('fr-FR',{weekday:long?'long':'short'}).replace('.',''), mo=dt.toLocaleDateString('fr-FR',{month:long?'long':'short'}).replace('.','');
+  let h=mvTo(d) ? `<div class="hd5"><span class="chip mvc">↪ report · initialement le ${esc(new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</span></div>` : '';
+  const body = its.length ? its.map(o=>homeCard(d,o)).join('') : `<div class="empty hdoff">${j.off?'🏖 '+esc(j.off):rienTxt()+'.'}</div>`;
+  h+=`<div class="hday ${red?'red':''}"><div class="hdate" aria-label="${esc(fullDate(d))}"><span>${esc(dd(d)===todayISO()?"Aujourd'hui":wd)} <b>${dt.getDate()}</b> ${esc(mo)}</span></div><div class="hdcs">${body}</div></div>`;
+  if (jClosed(d)) h+=`<div class="hint">🏁 Journée clôturée</div>`;
+  return h; }
 function viewHome(sel){
-  const t=todayISO(), dates=allDates(), next=sel||nextDay();
+  const t=todayISO(), dates=allDates(), nx=nextDay(), cur=sel||nx;
   let h='';
-  if (next){
-    const its=dayItems(next);
-    if (mvTo(next)) h+=`<div class="hd5"><span class="chip mvc">↪ report · initialement le ${esc(new Date(next+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</span></div>`;
-    if (its.length){ const dt=D12(next), long=its.length>1, wd=dt.toLocaleDateString('fr-FR',{weekday:long?'long':'short'}).replace('.',''), mo=dt.toLocaleDateString('fr-FR',{month:long?'long':'short'}).replace('.','');
-      h+=`<div class="hday"><div class="hdate" aria-label="${esc(dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}"><span>${esc(wd)} <b>${dt.getDate()}</b> ${esc(mo)}</span></div><div class="hdcs">${its.map(o=>homeCard(next,o)).join('')}</div></div>`; }
-    else h+=`<div class="empty" style="padding:14px">${rienTxt()}.</div>`;
-    if (jClosed(next)) h+=`<div class="hint">🏁 Journée clôturée</div>`;
-  }
-  const up=dates.filter(d=>dd(d)>t && d!==next);
-  if (up.length) h+=`<div class="ens"><h4>ENSUITE</h4>${up.map(ensuiteRow).join('')}</div>`;
   const past=dates.filter(d=>dd(d)<t);
   if (past.length){
-    h+=`<button class="btn s full" style="margin:14px 0 4px" onclick="A.togglePast()">${showPast?'Masquer':'Afficher'} les ${past.length} journées passées</button>`;
+    h+=`<div class="hpast"><button class="lnk" onclick="A.togglePast()">${showPast?'▲ Masquer les activités passées':'▼ Voir les activités passées ('+past.length+')'}</button></div>`;
     if (showPast) h+=`<div class="ens"><h4>DÉJÀ PASSÉES</h4>${past.slice().reverse().map(ensuiteRow).join('')}</div>`;
   }
+  if (cur){
+    const nd=dates.filter(d=>d===cur || dayItems(d).length), k=nd.indexOf(cur), pv=nd[k-1], nv=nd[k+1]; // on saute les journées sans activité (vacances)
+    h+=`<div class="hnav">${pv?`<a href="#/d/${pv}" class="lnk">‹ ${esc(shortDate(pv))}</a>`:'<span></span>'}${cur!==nx&&nx?`<a href="#/d/${nx}" class="lnk hnx">● Prochaine</a>`:''}${nv?`<a href="#/d/${nv}" class="lnk">${esc(shortDate(nv))} ›</a>`:'<span></span>'}</div>`;
+    h+=`<div class="hswipe" data-d="${cur}">${dayBlock(cur, cur===nx)}</div>`;
+  }
+  const up=dates.filter(d=>dd(d)>t && d!==cur);
+  if (up.length) h+=`<div class="ens"><h4>ENSUITE</h4>${up.map(ensuiteRow).join('')}</div>`;
   h+=`<div class="hint" style="text-align:center;margin-top:14px">${calFoot()}</div>`;
   if (Store.teacher) h+=`<button class="btn s full calb" onclick="A.calOpen()">📅 Calendriers des saisons · importer 2027-2028…</button>`;
   if (Store.teacher && Store.mode==='demo' && Object.keys(Store.comps).length) h+=`<button class="btn dg full" style="margin-top:14px" onclick="A.pin('Effacer toutes les rencontres ?','Toutes les rencontres enregistrées sur cet appareil seront supprimées. Le calendrier reste.',()=>A.wipe(),'🗑 Tout effacer')">🗑 Effacer toutes les rencontres (démo)</button>`;
   return h;
 }
+// glisser à gauche / à droite sur la journée affichée : journée suivante / précédente
+(function(){ let x0=null, y0=0;
+  document.addEventListener('touchstart', e=>{ const z=e.target.closest&&e.target.closest('.hswipe'); x0 = z && e.touches.length===1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, {passive:true});
+  document.addEventListener('touchend', e=>{ if (x0===null) return; const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+    if (Math.abs(dx)<60 || Math.abs(dy)>Math.abs(dx)*0.7) return; A.hStep(dx<0?1:-1); }, {passive:true}); })();
 // onglet « Live/Result » : le direct + tous les résultats du jour (sinon ceux de la dernière journée)
 // alerte « nouveau résultat » : résultats horodatés après la dernière visite de Live/Result
 let LOCAL_AT=0, NW_LAST=null; const MINE=new Set();
@@ -6746,6 +6757,7 @@ const A = {
   setDate(d){ selDate=d; render(true); },
   setNiv(n){ filt.niv=n; lsSet('rv_niv',n); render(true); },
   togglePast(){ showPast=!showPast; render(true); },
+  hStep(k){ const r=parseRoute(), cur=(r.v==='d'&&r.id)||nextDay(), dates=allDates().filter(d=>d===cur || dayItems(d).length), d=dates[dates.indexOf(cur)+k]; if (!d) return toast(k>0?'Pas de journée après':'Pas de journée avant'); HSLIDE=k; go('#/d/'+d); },
   setSport(s){ filt.sport=s; render(true); },
   copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(()=>toast('Lien copié'), ()=>toast(t)); },
 
