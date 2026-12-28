@@ -3086,7 +3086,8 @@ const PROFS = {
       catch(err){ if (/admin-restricted|operation-not-allowed/.test(err.code||err.message)) throw new Error('INSCRIPTION'); throw err; }
       finally { try { await app2.auth().signOut(); } catch(x){} }
       const v={n, e, on:true, adm, act:false, at:firebase.database.ServerValue.TIMESTAMP}, upd={['profs/'+uid]:v}; if (rep) upd['profs/'+rep]=null;
-      await firebase.database().ref().update(upd);
+      const db=firebase.database(); db.goOnline(); // la base peut avoir été mise hors ligne à la déconnexion précédente
+      await Promise.race([db.ref().update(upd), new Promise((_,k)=>setTimeout(()=>k(new Error('RESEAU')),15000))]);
       this.list={...(this.list||{}), [uid]:{n, e, on:true, adm, act:false}}; if (rep) delete this.list[rep];
       return uid;
     } finally { try { await au.signOut(); } catch(x){} } }, // jamais rester connecté en « compte commun »
@@ -6812,10 +6813,12 @@ const A = {
   pin4Ok(a, b){ if (!/^\d{4}$/.test(a)){ toast('4 chiffres, s’il vous plaît'); return false; }
     if (a!==b){ toast('Les deux codes sont différents'); return false; }
     if (PIN_BAD.includes(a)){ toast('Code trop facile à deviner : choisissez-en un autre'); return false; } return true; },
-  async regDone(){ const R=A._reg; if (!R) return closeModal(); const a=$('#pn1').value.trim(), b=$('#pn2').value.trim(); if (!A.pin4Ok(a,b)) return;
+  async regDone(){ const R=A._reg; if (!R) return closeModal(); if (A._regBusy) return; const a=$('#pn1').value.trim(), b=$('#pn2').value.trim(); if (!A.pin4Ok(a,b)) return;
+    A._regBusy=true; const bt=document.querySelector('.modal .btn.ok, #modal .btn.ok'); if (bt){ bt.disabled=true; bt.textContent='Création…'; }
     try { toast('Création de votre compte…'); const id=await PROFS.register(R.n, R.c, a, R.rep); A._reg=null;
       await Store.login(a, id); lsSet('rv_profdevice','1'); lsSet('rv_lastp', id); closeModal(); toast(`✔ Bienvenue ${firstN(R.n)} : votre code est enregistré`); render(true); }
-    catch(e){ console.warn(e); toast(e.message==='INSCRIPTION'?'Firebase refuse la création : activez l’inscription (voir LANCEMENT.md)':e.message==='COMMUN'?'Mot de passe commun incorrect':/permission/i.test(e.code||e.message||'')?'Firebase refuse : les nouvelles règles ne sont pas publiées (étape 2)':'Échec : '+(e.code||e.message||e)); } },
+    catch(e){ console.warn(e); toast(e.message==='INSCRIPTION'?'Firebase refuse la création : activez l’inscription (voir LANCEMENT.md)':e.message==='COMMUN'?'Mot de passe commun incorrect':e.message==='RESEAU'?'Pas de réponse de Firebase : vérifiez la connexion et réessayez':/permission/i.test(e.code||e.message||'')?'Firebase refuse : les nouvelles règles ne sont pas publiées (étape 2)':'Échec : '+(e.code||e.message||e)); }
+    finally { A._regBusy=false; const bt=document.querySelector('.modal .btn.ok, #modal .btn.ok'); if (bt){ bt.disabled=false; bt.textContent='✔ Créer mon code'; } } },
   async logout(){ closeModal(); await Store.logout(); toast('Déconnecté'); render(true); },
   acct(){ const me=Store.me||{n:'Enseignant'};
     openModal(`<h3>✅ ${esc(me.legacy?'Compte commun':me.n)}</h3><div class="meta">${me.legacy?'Connexion avec le mot de passe commun (transition).':'Vos saisies et corrections sont enregistrées à votre nom.'}</div>
