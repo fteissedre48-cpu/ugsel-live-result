@@ -3060,7 +3060,7 @@ const rndId = () => { const a=new Uint8Array(8); crypto.getRandomValues(a); retu
 const firstN = n => { const w=String(n||'').split(' '); return w.length>1 && /^(M\.?|Mme|Mlle|Mr)$/i.test(w[0]) ? n : w[0]; };
 const PROFS = {
   list: null,
-  demo(){ try { return JSON.parse(lsGet('rv_dprofs')||'null') || {d1:{n:'Prof Démo', e:'d1', on:true, adm:true, act:false, pin:'1234'}}; } catch(e){ return {}; } },
+  demo(){ try { const o=JSON.parse(lsGet('rv_dprofs')||'null') || {}; delete o.d1; return o; } catch(e){ return {}; } }, // démo : aucun compte au départ (l'ancien « Prof Démo » est retiré)
   demoSet(o){ lsSet('rv_dprofs', JSON.stringify(o)); this.list=o; },
   demoMe(){ const id=lsGet('rv_dme'); if (!id || id==='legacy') return {uid:'legacy', n:'Compte commun', adm:false, legacy:true}; const p=this.demo()[id]; return p&&p.on ? {uid:id, n:p.n, adm:!!p.adm, act:!!p.act} : null; },
   async load(){
@@ -6826,7 +6826,7 @@ const A = {
       <label class="f" for="lp">Votre nom</label><select class="in" id="lp"><option value="">— Choisir —</option>${opts}</select>
       <label class="f" for="pw">Votre code (4 chiffres)</label>
       <input class="in" type="password" id="pw" inputmode="numeric" maxlength="4" autocomplete="current-password" onkeydown="if(event.key==='Enter')A.doLogin()">
-      ${Store.mode==='demo'?`<div class="hint" style="margin-top:6px">Démo : « Prof Démo », code 1234 · mot de passe commun : ${esc(CONFIG.demoPin)}</div>`:''}
+      ${Store.mode==='demo'?`<div class="hint" style="margin-top:6px">Démo : inscrivez-vous avec « Première connexion » (mot de passe commun : ${esc(CONFIG.demoPin)})</div>`:''}
       <div class="btns"><button class="btn s" onclick="closeModal()">Annuler</button><button class="btn" onclick="A.doLogin()">Se connecter</button></div>
       <div class="lgx"><button class="btn s full" onclick="A.regAsk()">🆕 Première connexion : je m’inscris</button>
       <button class="lnk" onclick="A.regAsk(($('#lp')||{}).value||'')">🔑 Code oublié</button>
