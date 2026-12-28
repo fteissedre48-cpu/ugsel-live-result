@@ -336,6 +336,7 @@ html.dark .stu.ts .snb{background:#3a3210;box-shadow:inset 0 0 0 2px #a07c14}.st
 .pfok{margin-top:12px;padding:12px 14px;border-radius:12px;background:#dcfce7;color:#14532d;line-height:1.4}.pfok small{display:block;opacity:.8}
 .pfc{display:inline-block;font:800 24px/1.2 ui-monospace,monospace;letter-spacing:.08em;margin:0 4px;padding:2px 8px;border-radius:8px;background:#fff}
 .logr{padding:8px 0;border-bottom:1px solid rgba(127,127,127,.2);font-size:14px;line-height:1.35}.logr b{white-space:nowrap}.logr small{opacity:.7}
+.hday{display:flex;gap:8px;align-items:stretch}.hdcs{flex:1;min-width:0}.hdate{flex:none;width:30px;display:flex;align-items:flex-start;justify-content:center;padding:12px 0;margin-bottom:8px;border-radius:12px;background:color-mix(in srgb,var(--y) 16%,transparent);box-shadow:inset -3px 0 0 var(--y)}.hdate span{position:sticky;top:12px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-family:var(--cd);font-stretch:condensed;font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--y)}.hdate b{font-size:19px}html:not(.dark) .hdate span{color:#a16207}html:not(.dark) .hdate{background:#fef9c3;box-shadow:inset -3px 0 0 #eab308}
 .logo{height:48px;width:auto;flex:none;display:block;background:#fff;border-radius:10px;padding:3px 6px;box-sizing:border-box}
 @media (max-width:400px){.logo{height:46px}}
 #toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;width:min(92vw,460px);box-sizing:border-box}
@@ -3924,7 +3925,9 @@ function viewHome(sel){
   if (next){
     const its=dayItems(next);
     if (mvTo(next)) h+=`<div class="hd5"><span class="chip mvc">↪ report · initialement le ${esc(new Date(next+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}))}</span></div>`;
-    h+= its.length ? its.map(o=>homeCard(next,o)).join('') : `<div class="empty" style="padding:14px">${rienTxt()}.</div>`;
+    if (its.length){ const dt=D12(next), long=its.length>1, wd=dt.toLocaleDateString('fr-FR',{weekday:long?'long':'short'}).replace('.',''), mo=dt.toLocaleDateString('fr-FR',{month:long?'long':'short'}).replace('.','');
+      h+=`<div class="hday"><div class="hdate" aria-label="${esc(dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}"><span>${esc(wd)} <b>${dt.getDate()}</b> ${esc(mo)}</span></div><div class="hdcs">${its.map(o=>homeCard(next,o)).join('')}</div></div>`; }
+    else h+=`<div class="empty" style="padding:14px">${rienTxt()}.</div>`;
     if (jClosed(next)) h+=`<div class="hint">🏁 Journée clôturée</div>`;
   }
   const up=dates.filter(d=>dd(d)>t && d!==next);
